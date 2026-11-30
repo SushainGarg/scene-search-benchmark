@@ -1,0 +1,10 @@
+fields:
+  weather:
+    source: weather
+    values: {rain: rainy}
+  lighting:
+    source: lighting
+    values: {day: day, night: night}
+  scene:
+    source: scene
+    values: {parking lot: parking}

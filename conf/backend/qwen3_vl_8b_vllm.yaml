@@ -1,0 +1,23 @@
+name: qwen3-vl-8b
+client:
+  _target_: factor_pipeline.inference.openai_api.OpenAICompatibleVLM
+  base_url: ${site.vllm_urls.qwen3_vl_8b}
+  model: Qwen/Qwen3-VL-8B-Instruct
+  max_concurrency: 32
+  max_tokens: 512
+  temperature: 0.0
+  completion: false
+  extra_body: null
+  name: ${..name}
+serve:
+  model_path: "${oc.select:site.weights.qwen3_vl_8b,'Qwen/Qwen3-VL-8B-Instruct'}"
+  served_model_name: ${..client.model}
+  gpus: null
+  tensor_parallel_size: 1
+  pipeline_parallel_size: 1
+  data_parallel_size: 1
+  distributed_executor_backend: null
+  max_model_len: 32768
+  host: 0.0.0.0
+  port: 8000
+  extra_args: []

@@ -1,0 +1,10 @@
+defaults:
+  - site: public
+  - adapter: bdd100k
+  - _self_
+
+output_dir: ${site.artifacts_root}/datasets/${oc.select:adapter.dataset,${adapter.name}}
+
+hydra:
+  run:
+    dir: ${site.artifacts_root}/hydra/prepare/${now:%Y-%m-%d_%H-%M-%S}

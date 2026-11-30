@@ -1,0 +1,11 @@
+modality: camera
+discovery:
+  _target_: factor_pipeline.ingestion.discovery.corpus.CorpusDiscovery
+  dataset: ${dataset}
+  view: camera_frame
+  split: null
+  start_after: null
+loader:
+  _target_: factor_pipeline.data_adapter.image_data.LocalImageSource
+  _partial_: true
+  num_workers: 16

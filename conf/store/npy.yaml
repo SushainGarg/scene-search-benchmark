@@ -1,0 +1,2 @@
+_target_: factor_pipeline.storage.npy.NpyVectorStore
+root: ${site.artifacts_root}/embeddings

@@ -1,0 +1,8 @@
+name: xclip-large-patch14
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.xclip.XCLIPEncoder
+    model_path: "${oc.select:site.weights.xclip_large,'microsoft/xclip-large-patch14'}"
+    frames: 8
+  camera: ${.text}
+  video: ${.text}

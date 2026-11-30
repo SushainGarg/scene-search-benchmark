@@ -1,0 +1,9 @@
+name: gve-3b
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.gve.GVEEncoder
+    model_path: "${oc.select:site.weights.gve_3b,'Alibaba-NLP/GVE-3B'}"
+    dtype: "${oc.select:site.half_dtype,bfloat16}"
+    batch_size: 8
+  camera: ${.text}
+  video: ${.text}

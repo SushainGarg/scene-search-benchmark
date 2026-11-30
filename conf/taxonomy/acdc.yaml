@@ -1,0 +1,7 @@
+fields:
+  weather:
+    source: condition
+    values: {fog: foggy, rain: rainy, snow: snowy}
+  lighting:
+    source: condition
+    values: {night: night, fog: day, rain: day, snow: day}

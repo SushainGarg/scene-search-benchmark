@@ -1,0 +1,8 @@
+image_to_text:
+  type: retrieval
+  source: {view: text, from: unique, fields: [weather]}
+  query: {view: camera_frame, from: sample, n: 500, seed: 0}
+  relevance: {rule: attribute_match, field: weather}
+  k: 6
+  eval_k: 1
+  templated: true

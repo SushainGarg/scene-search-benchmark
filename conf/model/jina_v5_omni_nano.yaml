@@ -1,0 +1,14 @@
+name: jina-embeddings-v5-omni-nano
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.st.STEncoder
+    model_path: "${oc.select:site.weights.jina_v5_omni_nano,'jinaai/jina-embeddings-v5-omni-nano'}"
+    trust_remote_code: true
+    model_kwargs: {default_task: retrieval}
+    text_kwargs: {prompt_name: query}
+    image_kwargs: {prompt_name: document}
+    image_format: raw
+    video_format: array
+    batch_size: 8
+  camera: ${.text}
+  video: ${.text}

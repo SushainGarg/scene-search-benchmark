@@ -1,0 +1,11 @@
+modality: camera
+discovery:
+  _target_: factor_pipeline.ingestion.discovery.s3.S3DiscoveryV1
+  bucket: ${dataset.s3.bucket}
+  prefix: ${dataset.s3.prefix}
+  data_relative_path: ${dataset.data_relative_path}
+  start_after: null
+loader:
+  _target_: factor_pipeline.data_adapter.s3_image_data.S3ImageSource
+  _partial_: true
+  max_workers: 16

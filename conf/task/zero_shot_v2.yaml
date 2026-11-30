@@ -1,0 +1,7 @@
+zero_shot_v2:
+  type: classification
+  group: semantic_v2
+  source: camera_frame
+  classes: {view: text, from: phrases, path: "${hydra:runtime.cwd}/conf/queries/frame_v2.yaml", fields: [weather, scene, lighting], classes: true, variant: ensemble}
+  templated: true
+  calibrate: true

@@ -1,0 +1,11 @@
+backend: nemotron3_nano_30b_a3b_vllm
+schema: query_v1
+version: 1
+cache_dir: ${results_root}/decomposition
+instructions: >-
+  You split a search query for driving-camera images into the smallest independent conditions that must all hold for an image
+  to match. Each condition becomes one clause: a short visual phrase describing one property (weather, lighting, road, traffic,
+  an object, an action, a spatial relation, a count, image quality). Keep counts and relations inside the clause text, e.g.
+  "three or more pedestrians" or "a cyclist to the left of a bus". If the query asks for something to be absent ("no", "without",
+  "not"), write the clause positively (e.g. "pedestrians") and mark it negated. If the query is already a single condition, return
+  one clause. Never add conditions the query does not state. The query is given under Sources.

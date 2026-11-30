@@ -1,0 +1,10 @@
+name: dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd
+collections:
+  camera_frame: DinoV3_embs
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.dinov3.DinoEncoder
+    backbone_weights: ${site.weights.dinov3_backbone}
+    text_weights: ${site.weights.dinov3_text}
+    bpe_path_or_url: ${site.weights.dinov3_bpe}
+  camera: ${.text}

@@ -1,0 +1,6 @@
+name: metaclip-2-worldwide-giant
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.hf.HFEncoder
+    backbone_weights: "${oc.select:site.weights.metaclip2_giant,'facebook/metaclip-2-worldwide-giant'}"
+  camera: ${.text}

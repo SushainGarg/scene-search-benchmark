@@ -1,0 +1,11 @@
+video_pairs_pose:
+  type: classification
+  track: video
+  source: clip
+  classes:
+    view: text
+    from: explicit
+    fields:
+      pair_pose_turning_left_vs_turning_right: {turning_left: the car turns left at a junction, turning_right: the car turns right at a junction}
+      pair_pose_accelerating_vs_braking: {accelerating: the car accelerates and speeds up, braking: the car brakes and slows down}
+  templated: false

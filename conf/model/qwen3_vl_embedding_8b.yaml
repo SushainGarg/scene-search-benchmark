@@ -1,0 +1,9 @@
+name: qwen3-vl-embedding-8b
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.st.STEncoder
+    model_path: "${oc.select:site.weights.qwen3_vl_embedding_8b,'Qwen/Qwen3-VL-Embedding-8B'}"
+    query_prompt: "Retrieve driving scene images that match the description."
+    batch_size: 8
+    model_kwargs: {dtype: "${oc.select:site.half_dtype,bfloat16}", key_mapping: {"^model\\.": ""}}
+  camera: ${.text}

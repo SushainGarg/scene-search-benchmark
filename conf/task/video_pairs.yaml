@@ -1,0 +1,12 @@
+video_pairs:
+  type: classification
+  track: video
+  source: clip
+  classes:
+    view: text
+    from: explicit
+    fields:
+      pair_vlm_turning_left_vs_turning_right: {turning_left: the car turns left at a junction, turning_right: the car turns right at a junction}
+      pair_vlm_lane_change_left_vs_lane_change_right: {lane_change_left: the car changes lane to the left, lane_change_right: the car changes lane to the right}
+      pair_vlm_accelerating_vs_braking: {accelerating: the car accelerates and speeds up, braking: the car brakes and slows down}
+  templated: false

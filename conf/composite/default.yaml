@@ -1,0 +1,29 @@
+bootstrap: 1000
+alpha: 0.05
+seed: 0
+calibration_half: 0
+report_half: 1
+dirichlet_concentration: 50
+rank_samples: 1000
+weights_file: null
+group_weights: {ranking: 1.0, abstention: 1.0, zero_shot: 1.0, structure: 0.0}
+metrics:
+  - {kind: map, benchmark: easy, group: ranking, direction: 1}
+  - {kind: ndcg@8, benchmark: easy, group: ranking, direction: 1}
+  - {kind: r-precision, benchmark: easy, group: ranking, direction: 1}
+  - {kind: map@1000, benchmark: easy, group: ranking, direction: 1}
+  - {kind: map, benchmark: medium, group: ranking, direction: 1}
+  - {kind: map, benchmark: hard, group: ranking, direction: 1}
+  - {kind: lift@8, benchmark: hard, group: ranking, direction: 1}
+  - {kind: map, benchmark: easy_grouped, group: ranking, direction: 1}
+  - {kind: map, benchmark: special, group: ranking, direction: 1}
+  - {kind: auroc, benchmark: medium_null, group: abstention, direction: 1}
+  - {kind: fpr@95, benchmark: medium_null, group: abstention, direction: -1}
+  - {kind: set_f1, benchmark: medium_null, group: abstention, direction: 1}
+  - {kind: auroc, benchmark: hard_null, group: abstention, direction: 1}
+  - {kind: fpr@95, benchmark: hard_null, group: abstention, direction: -1}
+  - {kind: set_f1, benchmark: hard_null, group: abstention, direction: 1}
+  - {kind: balanced_accuracy, benchmark: semantic, group: zero_shot, direction: 1}
+  - {kind: hubness_skewness, benchmark: dedup, group: structure, direction: -1}
+  - {kind: anisotropy, benchmark: dedup, group: structure, direction: -1}
+  - {kind: rank_symmetry, benchmark: dedup, group: structure, direction: 1}

@@ -1,0 +1,3 @@
+_target_: factor_pipeline.storage.qdrant.QdrantVectorStore
+host: localhost
+port: 6333

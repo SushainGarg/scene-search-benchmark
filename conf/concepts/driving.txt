@@ -1,0 +1,249 @@
+# weather and sky
+clear sky
+blue sky
+sunny weather
+partly cloudy sky
+scattered clouds
+overcast sky
+grey clouds
+dark clouds
+rain
+heavy rain
+drizzle
+raindrops on the windshield
+wet road
+puddles
+snow
+snow on the ground
+snowfall
+slush
+ice on the road
+fog
+thick fog
+mist
+haze
+storm
+# lighting
+daylight
+bright sunlight
+sun glare
+low sun
+shadows
+long shadows
+dusk
+dawn
+sunset
+twilight
+night
+dark night
+street lights
+headlights
+tail lights
+brake lights
+neon lights
+illuminated signs
+tunnel lighting
+artificial light
+overexposed image
+underexposed image
+lens flare
+reflections
+# scene and road type
+city street
+downtown
+urban road
+tall buildings
+skyscrapers
+shops
+storefronts
+residential street
+suburban neighbourhood
+houses
+driveways
+front gardens
+apartment buildings
+highway
+motorway
+freeway
+multi-lane road
+highway ramp
+overpass
+bridge
+country road
+rural road
+fields
+farmland
+forest
+trees
+mountains
+hills
+desert
+coast
+river
+parking lot
+parked cars
+car park
+gas station
+fuel pumps
+service station
+tunnel
+tunnel entrance
+tunnel exit
+construction zone
+roadworks
+traffic cones
+construction barriers
+excavator
+industrial area
+warehouse
+port
+airport
+campus
+# road layout and furniture
+intersection
+junction
+crossroads
+roundabout
+t-junction
+pedestrian crossing
+zebra crossing
+crosswalk
+lane markings
+faded lane markings
+double yellow line
+white lines
+dashed lines
+bike lane
+bus lane
+turn lane
+median strip
+curb
+sidewalk
+pavement
+guardrail
+barrier
+fence
+wall
+road sign
+stop sign
+yield sign
+speed limit sign
+traffic light
+red traffic light
+green traffic light
+yellow traffic light
+street sign
+billboard
+lamp post
+utility pole
+power lines
+bus stop
+railway crossing
+tram tracks
+speed bump
+pothole
+gravel road
+dirt road
+cobblestones
+narrow road
+wide road
+curved road
+straight road
+uphill road
+downhill road
+empty road
+one-way street
+dead end
+# road users
+car
+cars
+sedan
+suv
+pickup truck
+van
+truck
+lorry
+semi-trailer truck
+bus
+school bus
+double-decker bus
+tram
+train
+motorcycle
+scooter
+bicycle
+cyclist
+pedestrian
+pedestrians
+crowd of people
+child
+person walking
+person running
+person with umbrella
+jogger
+wheelchair user
+dog
+animal
+horse
+police car
+ambulance
+fire truck
+taxi
+delivery truck
+garbage truck
+tractor
+trailer
+construction vehicle
+emergency vehicle
+# traffic situations
+heavy traffic
+traffic jam
+congestion
+light traffic
+no traffic
+moving traffic
+stopped traffic
+queue of cars
+oncoming traffic
+car ahead
+car overtaking
+car merging
+car turning
+cars waiting at a light
+double parking
+vehicle cutting in
+pedestrian crossing the road
+cyclist on the road
+car reversing
+accident
+broken-down car
+hazard lights
+# ego view and camera
+dashcam view
+windshield
+dashboard
+car hood
+side mirror
+wiper
+blurry image
+motion blur
+dirty lens
+glare on the lens
+wide angle view
+fisheye distortion
+low resolution image
+# generic distractors
+indoor scene
+kitchen
+office
+beach
+ocean
+sky
+cat
+food
+text
+logo
+painting
+cartoon
+computer screen
+furniture

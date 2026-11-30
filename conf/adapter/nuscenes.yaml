@@ -1,0 +1,4 @@
+name: nuscenes
+params:
+  root: ${site.datasets_root}/nuscenes
+  version: v1.0-mini

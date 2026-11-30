@@ -1,0 +1,36 @@
+id: scene_video_v1
+version: 1
+modality: video
+context: "These {n} images are consecutive frames, one per second, from {t_start:.0f} s to {t_end:.0f} s of a forward-facing camera on a car. "
+prompts:
+  - id: ego_motion
+    text: >-
+      Describe what the camera car does over these frames: driving steadily, accelerating, slowing or braking, stopping, waiting,
+      turning left or right, changing lanes, overtaking, reversing or parking. Give the approximate second when each change happens.
+  - id: agents
+    text: >-
+      Describe what other road users do over these frames: vehicles cutting in, overtaking, braking ahead, stopping, pulling out,
+      turning across the car's path or oncoming; pedestrians or cyclists crossing or stepping into the road; anything moving toward
+      the car's path. For each, give the type of road user, the action, the side, and the approximate second.
+  - id: environment_changes
+    text: >-
+      What changes in the surroundings over these frames? For example entering or leaving a tunnel, rain starting or stopping,
+      lighting changes, road type changes, approaching a junction, roundabout, crossing or roadworks. Also state the weather,
+      lighting and road type at the start of the clip.
+  - id: discovery
+    text: >-
+      You are an experienced driving-safety engineer reviewing fleet recordings. Ignoring ordinary driving, does anything unusual,
+      rare, risky or near-miss happen in this clip? For example sudden braking, close passes, unexpected behaviour by others, objects
+      in the road, emergency vehicles, rule violations, or anything that would make this clip valuable for testing an automated
+      driving system. Describe each finding with the approximate second. If nothing stands out, say "nothing unusual".
+  - id: summary
+    text: >-
+      Summarise this clip in one sentence that someone could search for, e.g. "car brakes behind a bus pulling out at a rainy
+      night-time junction".
+structure:
+  instructions: >-
+    You turn descriptions of a short driving clip into one structured event record. The sources below describe the same clip:
+    answers from one or more video captioners (each answering several questions) and, if present, detector boxes from the middle
+    frame. Fill every field using only what the sources state or clearly imply; never invent. Prefer facts that several sources agree
+    on; record conflicts in source_disagreements. Times are seconds within the clip. Use "unknown" or an empty list when the sources
+    do not say. Put every unusual or noteworthy finding in novel_findings.

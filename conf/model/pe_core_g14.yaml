@@ -1,0 +1,8 @@
+name: pe-core-g14-448
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.pe.PECoreEncoder
+    config: PE-Core-G14-448
+    checkpoint_path: "${oc.select:site.weights.pe_core_g14,null}"
+    dtype: "${oc.select:site.half_dtype,bfloat16}"
+  camera: ${.text}

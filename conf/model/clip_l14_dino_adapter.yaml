@@ -1,0 +1,11 @@
+name: CLIP-ViT-L-14-laion2B-s32B-b82K
+collections:
+  camera_frame: DinoV3_Clip_embs
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.clip.ClipEncoder
+    backbone_weights: ${site.weights.clip_l14}
+  camera:
+    _target_: factor_pipeline.encoders.dinov3.DinoClipImageEncoder
+    backbone_weights: ${site.weights.dino_adapter_backbone}
+    ckpt_path: ${site.weights.dino_adapter_ckpt}

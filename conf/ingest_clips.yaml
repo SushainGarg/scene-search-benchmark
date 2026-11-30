@@ -1,0 +1,25 @@
+defaults:
+  - site: public
+  - dataset: nuscenes
+  - device: auto
+  - _self_
+
+ingest_models: [cosmos_embed1, clip_b32]
+batch_size: 16
+max_workers: 16
+max_side: 448
+limit: null
+
+gpu_plan:
+  enabled: false
+  dry_run: false
+  probe: false
+  probe_sizes: [2, 8]
+  batch_sizes: [4, 8, 16, 32]
+  memory_fraction: 0.9
+  cpus_per_rank: 4
+  max_ranks: null
+
+hydra:
+  run:
+    dir: ${site.artifacts_root}/hydra/ingest_clips/${now:%Y-%m-%d_%H-%M-%S}

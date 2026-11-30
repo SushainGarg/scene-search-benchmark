@@ -1,0 +1,10 @@
+defaults:
+  - site: public
+  - backend: qwen3_vl_8b_vllm
+  - _self_
+
+run: false
+
+hydra:
+  run:
+    dir: ${site.artifacts_root}/hydra/serve/${now:%Y-%m-%d_%H-%M-%S}

@@ -1,0 +1,3 @@
+name: mapillary
+params:
+  root: ${site.datasets_root}/mapillary_vistas

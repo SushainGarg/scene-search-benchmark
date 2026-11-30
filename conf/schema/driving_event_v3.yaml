@@ -1,0 +1,56 @@
+id: driving_event_v3
+version: 2
+fields:
+  event_type: {type: enum, values: [normal_driving, ego_manoeuvre, interaction, hazard, near_miss, environment_change, stopped, other], description: Main kind of event in the clip}
+  ego_action: {type: multi, values: [steady, accelerating, braking, stopping, stopped, turning_left, turning_right, lane_change_left, lane_change_right, overtaking, reversing, parking, unknown], description: "Manoeuvres of the camera car with visual evidence; left and right are the camera car's own"}
+  ego_confidence: {type: enum, values: [low, medium, high], description: How certain the sources are about ego_action}
+  ego_timeline:
+    type: list
+    max_items: 24
+    description: Camera car state for each whole second inside the clip or event (from its start to its end, never outside)
+    items:
+      t_s: {type: integer, description: Second within the clip}
+      state: {type: enum, values: [stopped, steady, accelerating, braking, turning_left, turning_right, lane_change_left, lane_change_right, reversing, unclear]}
+  risk: {type: enum, values: [none, low, medium, high], description: Safety relevance of the clip}
+  agent_events:
+    type: list
+    max_items: 8
+    description: "Other road users whose action matters to the camera car. Each distinct road user at most once, with its most important action and the second it starts. Leave out parked, following and oncoming traffic unless it affects the camera car"
+    items:
+      actor: {type: enum, values: [car, van, truck, bus, motorcycle, bicycle, pedestrian, rider, animal, emergency_vehicle, other]}
+      action:
+        type: enum
+        values: [cut_in, overtaking, braking_ahead, stopping, pulling_out, turning_across, oncoming, crossing, stepping_into_road, following, parked, other]
+        description: >-
+          cut_in = a vehicle travelling alongside in the same direction changes lane into the camera car's lane just ahead of it;
+          overtaking = passes the camera car in the same direction without moving into its lane ahead;
+          braking_ahead = the vehicle directly ahead in the camera car's lane slows down;
+          stopping = comes to a halt; pulling_out = starts moving from a parked spot, driveway or side road into the traffic;
+          turning_across = turns at a junction across the camera car's path; crossing = crosses the road in front of the camera car
+          from one side to the other (crossing traffic at a junction, pedestrians or cyclists on a crossing);
+          stepping_into_road = a pedestrian leaves the kerb into the carriageway outside a crossing;
+          oncoming = travels towards the camera car in the opposite lane; following = travels ahead in the same lane without
+          changing speed; parked = not moving at the roadside
+      side: {type: enum, values: [left, ahead, right, behind, unknown]}
+      enters_ego_path: {type: enum, values: ["yes", "no", unknown], description: "'yes' only if it moves into the camera car's lane or path"}
+      t_s: {type: number, description: Approximate second within the clip}
+  environment_changes: {type: multi, values: [enter_tunnel, exit_tunnel, rain_starts, rain_stops, lighting_change, road_type_change, approach_junction, approach_roundabout, approach_crossing, roadworks, none], description: Changes in the surroundings}
+  weather: {type: enum, values: [clear, cloudy, overcast, rainy, snowy, foggy, unknown]}
+  lighting: {type: enum, values: [day, twilight, night_lit, night_unlit, tunnel, glare, unknown]}
+  road_type: {type: enum, values: [urban, residential, highway, rural, parking, construction, unknown]}
+  novel_findings:
+    type: list
+    max_items: 5
+    description: Unusual, rare, risky or noteworthy things in the clip, each once; empty if nothing stands out
+    items:
+      finding: {type: string}
+      t_s: {type: number, description: Approximate second within the clip}
+      confidence: {type: enum, values: [low, medium, high]}
+  source_disagreements:
+    type: list
+    max_items: 5
+    description: Conflicts between the sources shown under Sources; empty if there is only one source or they agree
+    items:
+      field: {type: string}
+      values: {type: string}
+  summary: {type: string, description: One searchable sentence describing the clip}

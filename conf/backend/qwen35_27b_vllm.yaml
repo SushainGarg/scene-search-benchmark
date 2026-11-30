@@ -1,0 +1,23 @@
+name: qwen3.5-27b
+client:
+  _target_: factor_pipeline.inference.openai_api.OpenAICompatibleVLM
+  base_url: ${site.vllm_urls.qwen35_27b}
+  model: Qwen/Qwen3.5-27B
+  max_concurrency: 32
+  max_tokens: 2048
+  temperature: 0.0
+  completion: false
+  extra_body: {chat_template_kwargs: {enable_thinking: false}}
+  name: ${..name}
+serve:
+  model_path: "${oc.select:site.weights.qwen35_27b,'Qwen/Qwen3.5-27B'}"
+  served_model_name: ${..client.model}
+  gpus: null
+  tensor_parallel_size: 1
+  pipeline_parallel_size: 1
+  data_parallel_size: 1
+  distributed_executor_backend: null
+  max_model_len: 32768
+  host: 0.0.0.0
+  port: 8000
+  extra_args: [--quantization, fp8, --reasoning-parser, qwen3, --limit-mm-per-prompt, '{"image": 32}']

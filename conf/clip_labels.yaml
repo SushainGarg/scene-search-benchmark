@@ -1,0 +1,23 @@
+defaults:
+  - site: public
+  - dataset: nuscenes
+  - _self_
+
+annotations:
+  qwen: ${site.artifacts_root}/annotations/${dataset.name}/video/qwen
+  gemma: ${site.artifacts_root}/annotations/${dataset.name}/video/gemma
+out: ${site.artifacts_root}/datasets/${dataset.name}/clip_labels.jsonl
+
+pose:
+  stopped_speed: 0.5
+  accel: 0.5
+  turn_deg: 30
+
+pairs:
+  - [turning_left, turning_right]
+  - [lane_change_left, lane_change_right]
+  - [accelerating, braking]
+
+hydra:
+  run:
+    dir: ${site.artifacts_root}/hydra/clip_labels/${now:%Y-%m-%d_%H-%M-%S}

@@ -1,0 +1,9 @@
+name: cosmos-embed1-448p
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.cosmos.CosmosEmbedEncoder
+    model_path: "${oc.select:site.weights.cosmos_embed1,'nvidia/Cosmos-Embed1-448p'}"
+    frames: 8
+    dtype: "${oc.select:site.half_dtype,bfloat16}"
+  camera: ${.text}
+  video: ${.text}

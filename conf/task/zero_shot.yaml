@@ -1,0 +1,6 @@
+zero_shot:
+  type: classification
+  group: semantic
+  source: camera_frame
+  classes: {view: text, from: unique, fields: [weather, scene, lighting, exposure, degradation, traffic_density]}
+  templated: true

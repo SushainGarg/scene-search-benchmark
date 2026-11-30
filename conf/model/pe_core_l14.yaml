@@ -1,0 +1,8 @@
+name: pe-core-l14-336
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.pe.PECoreEncoder
+    config: PE-Core-L14-336
+    checkpoint_path: "${oc.select:site.weights.pe_core_l14,null}"
+    dtype: "${oc.select:site.half_dtype,bfloat16}"
+  camera: ${.text}

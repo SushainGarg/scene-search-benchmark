@@ -1,0 +1,9 @@
+name: gme-qwen2-vl-2b
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.st.STEncoder
+    model_path: "${oc.select:site.weights.gme_qwen2vl,'Alibaba-NLP/gme-Qwen2-VL-2B-Instruct'}"
+    query_prompt: "Find an image that matches the given text."
+    prompt_in_input: true
+    model_kwargs: {dtype: "${oc.select:site.half_dtype,bfloat16}"}
+  camera: ${.text}

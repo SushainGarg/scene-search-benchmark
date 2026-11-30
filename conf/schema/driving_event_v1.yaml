@@ -1,0 +1,31 @@
+id: driving_event_v1
+version: 1
+fields:
+  event_type: {type: enum, values: [normal_driving, ego_manoeuvre, interaction, hazard, near_miss, environment_change, stopped, other], description: Main kind of event in the clip}
+  ego_action: {type: multi, values: [steady, accelerating, braking, stopping, stopped, turning_left, turning_right, lane_change_left, lane_change_right, overtaking, reversing, parking, unknown], description: What the camera car does}
+  risk: {type: enum, values: [none, low, medium, high], description: Safety relevance of the clip}
+  agent_events:
+    type: list
+    description: Actions of other road users
+    items:
+      actor: {type: enum, values: [car, van, truck, bus, motorcycle, bicycle, pedestrian, rider, animal, emergency_vehicle, other]}
+      action: {type: enum, values: [cut_in, overtaking, braking_ahead, stopping, pulling_out, turning_across, oncoming, crossing, stepping_into_road, following, parked, other]}
+      side: {type: enum, values: [left, ahead, right, behind, unknown]}
+      t_s: {type: number, description: Approximate second within the clip}
+  environment_changes: {type: multi, values: [enter_tunnel, exit_tunnel, rain_starts, rain_stops, lighting_change, road_type_change, approach_junction, approach_roundabout, approach_crossing, roadworks, none], description: Changes in the surroundings}
+  weather: {type: enum, values: [clear, cloudy, overcast, rainy, snowy, foggy, unknown]}
+  lighting: {type: enum, values: [day, twilight, night_lit, night_unlit, tunnel, glare, unknown]}
+  road_type: {type: enum, values: [urban, residential, highway, rural, parking, construction, unknown]}
+  novel_findings:
+    type: list
+    description: Unusual, rare, risky or noteworthy things in the clip
+    items:
+      finding: {type: string}
+      t_s: {type: number, description: Approximate second within the clip}
+      confidence: {type: enum, values: [low, medium, high]}
+  source_disagreements:
+    type: list
+    items:
+      field: {type: string}
+      values: {type: string}
+  summary: {type: string, description: One searchable sentence describing the clip}

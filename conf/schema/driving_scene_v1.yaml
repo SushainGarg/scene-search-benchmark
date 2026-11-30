@@ -1,0 +1,39 @@
+id: driving_scene_v1
+version: 1
+fields:
+  weather: {type: enum, values: [clear, cloudy, overcast, rainy, snowy, foggy, unknown], description: Weather visible in the image}
+  lighting: {type: enum, values: [day, twilight, night_lit, night_unlit, tunnel, glare, unknown], description: Time of day and lighting}
+  road_type: {type: enum, values: [urban, residential, highway, rural, parking, construction, unknown], description: Kind of road}
+  road_layout: {type: multi, values: [straight, curve, junction, roundabout, crossing, ramp, bridge, tunnel, unknown], description: Layout features present}
+  road_surface: {type: enum, values: [dry, wet, snow, ice, gravel, damaged, unknown], description: Road surface condition}
+  traffic_density: {type: enum, values: [sparse, medium, dense, unknown], description: Overall amount of traffic}
+  road_users:
+    type: list
+    description: One entry per kind of road user seen
+    items:
+      class: {type: enum, values: [car, van, truck, bus, motorcycle, bicycle, pedestrian, rider, animal, emergency_vehicle, other]}
+      count: {type: integer, description: Number visible}
+      position: {type: enum, values: [left, ahead, right, far_ahead, mixed, unknown]}
+      in_ego_lane: {type: enum, values: ["yes", "no", unknown]}
+      activity: {type: string, description: What they are doing}
+  traffic_control:
+    type: list
+    description: Signs, signals and road furniture
+    items:
+      kind: {type: enum, values: [traffic_sign, traffic_light, lane_marking, crossing, cone, barrier, roadworks, other]}
+      detail: {type: string, description: Sign type or text, light colour, marking state}
+  image_quality: {type: multi, values: [clear, blur, glare, overexposed, dark, raindrops, dirt, condensation, occluded], description: Degradations of the camera view}
+  novel_findings:
+    type: list
+    description: Unusual, rare, risky or noteworthy things a standard label set would miss
+    items:
+      finding: {type: string}
+      location: {type: string, description: Where in the image}
+      confidence: {type: enum, values: [low, medium, high]}
+  source_disagreements:
+    type: list
+    description: Fields where the sources disagreed
+    items:
+      field: {type: string}
+      values: {type: string, description: The conflicting values and which source said what}
+  summary: {type: string, description: One searchable sentence describing the scene}

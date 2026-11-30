@@ -1,0 +1,9 @@
+name: random
+collections:
+  camera_frame: clip_vit-B-32_embs
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.baselines.RandomEncoder
+    dim: 512
+    seed: 0
+  camera: ${.text}

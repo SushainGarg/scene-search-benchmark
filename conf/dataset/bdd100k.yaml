@@ -1,0 +1,11 @@
+name: bdd100k
+results_dir: similarity/bdd100k
+metadata_file: ${site.artifacts_root}/datasets/bdd100k/metadata.csv.gz
+special_queries_canonical: ${hydra:runtime.cwd}/notebooks/special_queries_canonical.csv
+id_col: item_id
+views:
+  camera_frame: {modality: camera, granularity: frame, uri_template: "${site.datasets_root}/bdd100k/{camera_file}"}
+  sequence: {modality: camera, granularity: scene, id_col: sequence_id}
+  text: {modality: text, granularity: text, generated: true}
+relations:
+  - {src: camera_frame, dst: sequence, kind: parent, key: sequence_id}

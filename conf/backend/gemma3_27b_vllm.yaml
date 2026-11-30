@@ -1,0 +1,23 @@
+name: gemma-3-27b
+client:
+  _target_: factor_pipeline.inference.openai_api.OpenAICompatibleVLM
+  base_url: ${site.vllm_urls.gemma3_27b}
+  model: google/gemma-3-27b-it
+  max_concurrency: 32
+  max_tokens: 768
+  temperature: 0.0
+  completion: false
+  extra_body: null
+  name: ${..name}
+serve:
+  model_path: "${oc.select:site.weights.gemma3_27b,'google/gemma-3-27b-it'}"
+  served_model_name: ${..client.model}
+  gpus: null
+  tensor_parallel_size: 2
+  pipeline_parallel_size: 1
+  data_parallel_size: 1
+  distributed_executor_backend: null
+  max_model_len: 32768
+  host: 0.0.0.0
+  port: 8000
+  extra_args: [--limit-mm-per-prompt, '{"image": 16}']

@@ -1,0 +1,37 @@
+id: frame_v2
+version: 2
+fields:
+  weather:
+    clear: {phrases: ["a road on a clear sunny day", "driving under a clear blue sky", "a street in dry, clear weather"], frags: ["on a clear day", "under a clear blue sky", "in dry sunny weather"]}
+    cloudy: {phrases: ["a road under a partly cloudy sky", "driving on a day with scattered clouds", "a street under broken clouds"], frags: ["under a partly cloudy sky", "under scattered clouds", "on a day with broken clouds"]}
+    overcast: {phrases: ["a road under a grey overcast sky", "driving on a dull overcast day", "a street under heavy grey clouds"], frags: ["under an overcast sky", "under heavy grey clouds", "on a dull grey day"]}
+    rainy: {phrases: ["a road in the rain", "driving in rainy weather on a wet road", "a rainy street with wet asphalt"], frags: ["in the rain", "in rainy weather on wet asphalt", "on a wet rainy day"]}
+    snowy: {phrases: ["a road covered in snow", "driving in snowy weather", "a snowy street with snow on the ground"], frags: ["in the snow", "with snow on the ground", "in snowy weather"]}
+    foggy: {phrases: ["a road in thick fog", "driving in fog with poor visibility", "a misty street in the fog"], frags: ["in fog", "in thick fog with poor visibility", "in misty weather"]}
+  scene:
+    urban: {phrases: ["a busy city street", "driving through a city centre", "an urban road between tall buildings"], frags: ["a city street", "a busy downtown road", "an urban road between tall buildings"]}
+    residential: {phrases: ["a quiet residential street with houses", "driving through a neighbourhood", "a suburban street lined with homes"], frags: ["a residential street", "a suburban street lined with houses", "a quiet neighbourhood road"]}
+    highway: {phrases: ["a multi-lane highway", "driving on a motorway", "a freeway with several lanes"], frags: ["a highway", "a multi-lane motorway", "a freeway"]}
+    rural: {phrases: ["a country road through fields", "driving on a rural road", "a narrow road in the countryside"], frags: ["a country road", "a rural road through fields", "a narrow countryside road"]}
+    parking: {phrases: ["a parking lot with parked cars", "driving through a car park", "rows of parked cars in a parking area"], frags: ["a parking lot", "a car park with parked cars", "a parking area"]}
+    tunnel: {phrases: ["inside a road tunnel", "driving through a tunnel", "a tunnel lit by artificial lights"], frags: ["a road tunnel", "the inside of a tunnel", "an enclosed tunnel road"]}
+    construction: {phrases: ["a road with construction work", "driving through roadworks", "a street with cones and construction barriers"], frags: ["a construction zone", "a road with roadworks", "a street with cones and barriers"]}
+    service_area: {phrases: ["a gas station with fuel pumps", "a petrol station forecourt", "driving into a service station"], frags: ["a gas station", "a petrol station forecourt", "a service station"]}
+  lighting:
+    day: {phrases: ["a road in bright daylight", "driving during the day", "a street in the daytime"], frags: ["in daylight", "during the day", "in bright daytime light"]}
+    night: {phrases: ["a road at night", "driving in the dark at night", "a street lit by street lamps at night"], frags: ["at night", "in the dark at night", "at night under street lamps"]}
+    twilight: {phrases: ["a road at dusk", "driving at dawn or dusk in low light", "a street in the twilight"], frags: ["at dusk", "at dawn or dusk", "in low twilight light"]}
+    glare: {phrases: ["driving into bright sun glare", "a road with strong glare from the sun", "low sun shining into the camera"], frags: ["with sun glare", "with strong glare from a low sun", "facing bright sunlight"]}
+    tunnel: {phrases: ["a road under artificial tunnel lighting", "driving under tunnel lights", "an enclosed road lit by lamps"], frags: ["under tunnel lighting", "under artificial tunnel lights", "lit by tunnel lamps"]}
+  traffic_density:
+    sparse: {phrases: ["an almost empty road", "a road with very little traffic", "a quiet road with hardly any vehicles or people"], frags: ["with almost no traffic", "with very little traffic", "with hardly any vehicles"]}
+    medium: {phrases: ["a road with moderate traffic", "a street with a few cars and people", "some vehicles on the road"], frags: ["with some traffic", "with moderate traffic", "with a few cars"]}
+    dense: {phrases: ["a road with heavy traffic", "a busy street full of cars and people", "congested traffic"], frags: ["with heavy traffic", "full of cars and people", "in congested traffic"]}
+pairs:
+  weather+scene: "{scene} {weather}"
+  scene+lighting: "{scene} {lighting}"
+  weather+lighting: "a road {weather} {lighting}"
+  scene+traffic_density: "{scene} {traffic_density}"
+  weather+traffic_density: "a road {weather} {traffic_density}"
+  lighting+traffic_density: "a road {lighting} {traffic_density}"
+  weather+scene+lighting: "{scene} {weather} {lighting}"

@@ -1,0 +1,9 @@
+name: qwen3-embedding-0.6b
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.st.STEncoder
+    model_path: "${oc.select:site.weights.qwen3_embedding_0_6b,'Qwen/Qwen3-Embedding-0.6B'}"
+    text_kwargs: {prompt_name: query}
+    image_format: null
+    model_kwargs: {dtype: "${oc.select:site.half_dtype,bfloat16}"}
+    batch_size: 16

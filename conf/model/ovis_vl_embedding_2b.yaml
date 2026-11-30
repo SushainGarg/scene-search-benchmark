@@ -1,0 +1,13 @@
+name: ovis-vl-embedding-2b
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.st.STEncoder
+    model_path: "${oc.select:site.weights.ovis_vl_embedding_2b,'ATH-MaaS/Ovis-VL-Embedding-2B'}"
+    query_prompt: "Retrieve driving scene images that match the description."
+    image_kwargs: {prompt_name: document}
+    image_format: raw
+    video_format: dict
+    model_kwargs: {dtype: "${oc.select:site.half_dtype,bfloat16}"}
+    batch_size: 8
+  camera: ${.text}
+  video: ${.text}

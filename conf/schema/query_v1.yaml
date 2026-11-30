@@ -1,0 +1,10 @@
+id: query_v1
+version: 1
+fields:
+  clauses:
+    type: list
+    description: The smallest independent conditions that must all hold for an image to match the query
+    items:
+      text: {type: string, description: "A short visual phrase for one condition, e.g. 'rainy weather', 'night', 'a bus on the road', 'three or more pedestrians'"}
+      axis: {type: enum, values: [weather, lighting, road, traffic, object, action, spatial, count, quality, other]}
+      negated: {type: enum, values: ["yes", "no"], description: "'yes' if the query asks for the condition to be absent (no, without, not)"}

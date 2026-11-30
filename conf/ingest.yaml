@@ -1,0 +1,26 @@
+defaults:
+  - site: public
+  - source: dataset
+  - dataset: bdd100k
+  - device: auto
+  - _self_
+
+batch_size: 256
+ingest_models: ${site.ingest_models}
+ingest_views: [camera_frame]
+
+gpu_plan:
+  enabled: false
+  dry_run: false
+  probe: false
+  probe_sizes: [8, 32]
+  batch_sizes: [16, 32, 64, 128]
+  memory_fraction: 0.9
+  cpus_per_rank: 4
+  max_ranks: null
+
+hydra:
+  run:
+    dir: ${site.artifacts_root}/hydra/ingest/${now:%Y-%m-%d_%H-%M-%S}
+  sweep:
+    dir: ${site.artifacts_root}/hydra/ingest_multirun/${now:%Y-%m-%d_%H-%M-%S}

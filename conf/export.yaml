@@ -1,0 +1,8 @@
+path: ???
+format: voxel
+out: null
+
+hydra:
+  run:
+    dir: .
+  output_subdir: null

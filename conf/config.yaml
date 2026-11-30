@@ -1,0 +1,40 @@
+defaults:
+  - model: dinov3_txt
+  - site: public
+  - dataset: bdd100k
+  - task: [easy, medium, hard, zero_shot]
+  - device: auto
+  - composite: default
+  - composite@composite_video: video
+  - decomposer: default
+  - _self_
+
+version: easy
+visualize: false
+results_root: ${site.artifacts_root}/${dataset.results_dir}
+
+latency:
+  view: camera_frame
+  query: {view: text, from: metadata_fields, fields: [weather, scene, lighting, traffic_density]}
+  n_queries: 50
+  warmup: 5
+
+faiss:
+  metric: cosine
+  index_type: flat
+  n_clusters: 32
+  top_k: 16
+  sample_size: 512
+  nprobe: 5
+
+data:
+  batch_size: 1024
+
+hydra:
+  callbacks:
+    analytics:
+      _target_: factor_pipeline.analytics.report.AnalyticsCallback
+  run:
+    dir: ${site.artifacts_root}/hydra/${now:%Y-%m-%d_%H-%M-%S}
+  sweep:
+    dir: ${site.artifacts_root}/hydra/multirun/${now:%Y-%m-%d_%H-%M-%S}

@@ -1,0 +1,59 @@
+defaults:
+  - site: public
+  - dataset: nuscenes
+  - source: dataset
+  - device: auto
+  - prompts: scene_image_v1
+  - schema: driving_scene_v1
+  - backend@captioners.primary: qwen3_vl_8b_local
+  - backend@structurer: nemotron3_nano_30b_a3b_vllm
+  - model@dedup.model: cosmos_embed1
+  - _self_
+
+mode: image
+batch_size: 8
+limit: null
+
+gpu_plan:
+  enabled: false
+  dry_run: false
+  probe: false
+  probe_sizes: [1, 4]
+  batch_sizes: [1, 2, 4, 8, 16, 32]
+  memory_fraction: 0.85
+  cpus_per_rank: 4
+  max_ranks: null
+classes: [car, van, truck, bus, motorcycle, bicycle, pedestrian, traffic sign, traffic light, traffic cone, barrier, animal]
+out_root: ${site.artifacts_root}/annotations
+out_dir: ${out_root}/${video.name}/${mode}/${prompts.id}@${prompts.version}__${schema.id}@${schema.version}
+
+video:
+  name: ${dataset.name}
+  kind: sequences
+  paths: []
+  view: camera_frame
+  sequence_col: sequence_id
+  time_col: timestamp
+  time_scale: 1.0e-6
+  sweeps_col: cam_sweeps
+  fps: 4
+  chunk_s: 8
+  stride_s: 4
+  max_side: 640
+
+dedup:
+  enabled: true
+  threshold: 0.95
+  min_cadence: 4
+
+merge:
+  keys: [event_type, ego_action, risk]
+  instructions: >-
+    The sources are structured records of consecutive, overlapping chunks of one driving video that describe the same event.
+    Combine them into one record covering the whole event: keep facts that hold across the chunks, include every distinct agent
+    event and novel finding once (times in seconds from the start of the event), and write a summary sentence for the whole event.
+    Never invent facts that are not in the chunk records.
+
+hydra:
+  run:
+    dir: ${site.artifacts_root}/hydra/annotate/${now:%Y-%m-%d_%H-%M-%S}

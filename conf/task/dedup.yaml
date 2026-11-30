@@ -1,0 +1,11 @@
+dedup:
+  type: neighbourhood
+  source: camera_frame
+  faiss: {metric: l2, top_k: 11, sample_size: 1000000}
+  analyzers:
+    FaissGenericAnalyzer: {}
+    DuplicateAnalyzer: {threshold: 0.001}
+    DuplicateGroupAnalyzer: {threshold: 0.001}
+    HubnessAnalyzer: {inputs: [duplicates], top_n: 20, hub_factor: 3}
+    SimilarityMetricsAnalyzer: {init: {metrics: [mutual_nn, overlap, rank_symmetry, distance_stats]}, expand: true}
+    StructuralInsightsAnalyzer: {inputs: [metrics, hubness, duplicate_groups], top_n: 20}

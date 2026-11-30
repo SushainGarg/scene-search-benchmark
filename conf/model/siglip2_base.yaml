@@ -1,0 +1,8 @@
+name: siglip2-base
+collections:
+  camera_frame: SigLip_base_embs
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.clip.SigLiPEncoderBase
+    backbone_weights: ${site.weights.siglip2_base}
+  camera: ${.text}

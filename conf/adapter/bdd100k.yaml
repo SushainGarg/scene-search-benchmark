@@ -1,0 +1,3 @@
+name: bdd100k
+params:
+  root: ${site.datasets_root}/bdd100k

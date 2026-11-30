@@ -1,0 +1,23 @@
+name: nemotron-3-nano-30b-a3b
+client:
+  _target_: factor_pipeline.inference.openai_api.OpenAICompatibleVLM
+  base_url: ${site.vllm_urls.nemotron3_nano_30b_a3b}
+  model: nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16
+  max_concurrency: 32
+  max_tokens: 512
+  temperature: 0.0
+  completion: false
+  extra_body: {chat_template_kwargs: {enable_thinking: false}}
+  name: ${..name}
+serve:
+  model_path: "${oc.select:site.weights.nemotron3_nano_30b_a3b,'nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16'}"
+  served_model_name: ${..client.model}
+  gpus: null
+  tensor_parallel_size: 1
+  pipeline_parallel_size: 1
+  data_parallel_size: 1
+  distributed_executor_backend: null
+  max_model_len: 32768
+  host: 0.0.0.0
+  port: 8000
+  extra_args: [--trust-remote-code]

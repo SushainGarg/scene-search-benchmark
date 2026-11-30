@@ -1,0 +1,9 @@
+name: gve-7b
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.gve.GVEEncoder
+    model_path: "${oc.select:site.weights.gve_7b,'Alibaba-NLP/GVE-7B'}"
+    dtype: "${oc.select:site.half_dtype,bfloat16}"
+    batch_size: 4
+  camera: ${.text}
+  video: ${.text}

@@ -1,0 +1,10 @@
+fields:
+  weather:
+    source: weather
+    values: {clear: clear, partly cloudy: cloudy, overcast: overcast, rainy: rainy, snowy: snowy, foggy: foggy}
+  scene:
+    source: scene
+    values: {city street: urban, residential: residential, highway: highway, parking lot: parking, tunnel: tunnel, gas stations: service_area}
+  lighting:
+    source: timeofday
+    values: {daytime: day, night: night, dawn/dusk: twilight}

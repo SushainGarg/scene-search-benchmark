@@ -1,0 +1,52 @@
+# @package _global_
+defaults:
+  - /store: npy
+
+site:
+  artifacts_root: ???
+  datasets_root: ???
+  vllm_host: ${oc.env:VLLM_HOST,localhost}
+  vllm_base_url: http://${site.vllm_host}:8000/v1
+  vllm_urls:
+    qwen3_vl_8b: ${site.vllm_base_url}
+    nemotron3_nano_30b_a3b: ${site.vllm_base_url}
+    qwen3_vl_30b_a3b: ${site.vllm_base_url}
+    gemma4_31b: ${site.vllm_base_url}
+    qwen3_vl_235b_a22b: ${site.vllm_base_url}
+    nemotron3_nano_30b_a3b_base: ${site.vllm_base_url}
+    qwen3_30b_a3b_instruct: ${site.vllm_base_url}
+    gemma3_27b: ${site.vllm_base_url}
+    cosmos_reason2_8b: ${site.vllm_base_url}
+    cosmos_reason2_32b: ${site.vllm_base_url}
+    molmo2_8b: ${site.vllm_base_url}
+    glm46v_flash: ${site.vllm_base_url}
+    llava_ov2_8b: ${site.vllm_base_url}
+    qwen35_35b_a3b: ${site.vllm_base_url}
+    qwen35_27b: ${site.vllm_base_url}
+    qwen38_27b: ${site.vllm_base_url}
+  tracking: false
+  ingest_models: [clip_b32, clip_l14_dino_adapter, dinov3_txt, siglip2_base, siglip2_large]
+  weights:
+    clip_b32: ???
+    clip_l14: ???
+    siglip2_base: ???
+    siglip2_large: ???
+    dinov3_backbone: ???
+    dinov3_text: ???
+    dinov3_bpe: ???
+    dino_adapter_backbone: ???
+    dino_adapter_ckpt: ???
+    qwen3_vl_embedding: ???
+    qwen3_embedding: ???
+    qwen3_vl_embedding_8b: ???
+    gme_qwen2vl: ???
+    jina_v4: ???
+    cosmos_embed1: ???
+    metaclip2: ???
+    qwen3_vl_8b: ???
+    grounding_dino: ???
+
+hydra:
+  sweeper:
+    params:
+      model: clip_b32,clip_l14_dino_adapter,dinov3_txt,siglip2_base,siglip2_large

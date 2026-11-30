@@ -1,0 +1,8 @@
+name: video_files
+dataset: videos
+params:
+  paths: ???
+  root: ${site.artifacts_root}/datasets/${adapter.dataset}/frames
+  fps: 1
+  max_side: 1280
+  workers: 8

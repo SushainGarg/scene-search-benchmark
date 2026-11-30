@@ -1,0 +1,10 @@
+name: jina-embeddings-v4
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.st.STEncoder
+    model_path: "${oc.select:site.weights.jina_v4,'jinaai/jina-embeddings-v4'}"
+    trust_remote_code: true
+    text_kwargs: {task: retrieval, prompt_name: query}
+    image_kwargs: {task: retrieval}
+    model_kwargs: {dtype: "${oc.select:site.half_dtype,bfloat16}"}
+  camera: ${.text}

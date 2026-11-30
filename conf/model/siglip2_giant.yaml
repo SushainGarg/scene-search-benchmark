@@ -1,0 +1,6 @@
+name: siglip2-giant-opt-patch16-384
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.clip.SigLipEncoder
+    backbone_weights: "${oc.select:site.weights.siglip2_giant,'google/siglip2-giant-opt-patch16-384'}"
+  camera: ${.text}

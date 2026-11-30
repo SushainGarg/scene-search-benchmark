@@ -1,0 +1,7 @@
+cam_to_lidar:
+  type: retrieval
+  source: lidar_sweep
+  query: {view: camera_frame, from: sample, n: 500, seed: 0}
+  relevance: {rule: aligned}
+  k: 24
+  eval_k: 8

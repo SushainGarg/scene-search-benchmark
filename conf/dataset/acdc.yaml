@@ -1,0 +1,13 @@
+name: acdc
+results_dir: similarity/acdc
+metadata_file: ${site.artifacts_root}/datasets/acdc/metadata.csv.gz
+special_queries_canonical: ${hydra:runtime.cwd}/notebooks/special_queries_canonical.csv
+id_col: item_id
+views:
+  camera_frame: {modality: camera, granularity: frame, uri_template: "${site.datasets_root}/acdc/{camera_file}"}
+  reference: {modality: camera, granularity: frame, id_col: ref_id, uri_template: "${site.datasets_root}/acdc/{ref_file}"}
+  sequence: {modality: camera, granularity: scene, id_col: sequence_id}
+  text: {modality: text, granularity: text, generated: true}
+relations:
+  - {src: camera_frame, dst: reference, kind: aligned, key: ref_id}
+  - {src: camera_frame, dst: sequence, kind: parent, key: sequence_id}

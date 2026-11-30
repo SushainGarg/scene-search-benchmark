@@ -1,0 +1,28 @@
+defaults:
+  - site: public
+  - dataset: bdd100k
+  - composite: default
+  - composite@composite_video: video
+  - _self_
+
+results_root: ${site.artifacts_root}/${dataset.results_dir}
+out_dir: null
+compare_roots: []
+axes_dirs: ["${site.artifacts_root}/axes/${dataset.name}"]
+groups: [leaderboard, significance, buckets, fields, queries, abstention, agreement, composite, efficiency, paraphrase, classification, video, retrieval, galleries, cross_dataset, axes]
+models: null
+benchmarks: null
+top: 6
+alpha: 0.05
+format: png
+dpi: 150
+gallery:
+  benchmarks: null
+  n_queries: 6
+  models: 4
+  k: 8
+  thumb: 160
+
+hydra:
+  run:
+    dir: ${site.artifacts_root}/hydra/visualize/${now:%Y-%m-%d_%H-%M-%S}

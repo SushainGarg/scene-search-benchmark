@@ -1,0 +1,8 @@
+name: siglip2-large
+collections:
+  camera_frame: SigLip_large_embs
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.clip.SigLipEncoder
+    backbone_weights: ${site.weights.siglip2_large}
+  camera: ${.text}

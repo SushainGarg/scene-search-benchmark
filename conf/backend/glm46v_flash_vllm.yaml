@@ -1,0 +1,23 @@
+name: glm-4.6v-flash
+client:
+  _target_: factor_pipeline.inference.openai_api.OpenAICompatibleVLM
+  base_url: ${site.vllm_urls.glm46v_flash}
+  model: zai-org/GLM-4.6V-Flash
+  max_concurrency: 32
+  max_tokens: 1536
+  temperature: 0.0
+  completion: false
+  extra_body: {chat_template_kwargs: {enable_thinking: false}}
+  name: ${..name}
+serve:
+  model_path: "${oc.select:site.weights.glm46v_flash,'zai-org/GLM-4.6V-Flash'}"
+  served_model_name: ${..client.model}
+  gpus: null
+  tensor_parallel_size: 1
+  pipeline_parallel_size: 1
+  data_parallel_size: 1
+  distributed_executor_backend: null
+  max_model_len: 32768
+  host: 0.0.0.0
+  port: 8000
+  extra_args: [--limit-mm-per-prompt, '{"image": 32}']

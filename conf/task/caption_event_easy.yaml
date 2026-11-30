@@ -1,0 +1,10 @@
+caption_event_easy:
+  type: retrieval
+  track: video
+  source: {view: clip_caption, from: annotations, level: events, path: "${site.artifacts_root}/annotations/${dataset.name}/video/qwen"}
+  query: {view: text, from: metadata_fields, fields: [weather, scene, lighting, traffic_density]}
+  relevance: {rule: filter, via: camera_frame, clip_view: clip, kind: contains}
+  k: 24
+  eval_k: 8
+  deep_k: 1000
+  templated: false

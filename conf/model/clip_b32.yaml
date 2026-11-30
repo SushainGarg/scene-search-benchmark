@@ -1,0 +1,8 @@
+name: CLIP_ViT-B-32
+collections:
+  camera_frame: clip_vit-B-32_embs
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.clip.ClipEncoder
+    backbone_weights: ${site.weights.clip_b32}
+  camera: ${.text}

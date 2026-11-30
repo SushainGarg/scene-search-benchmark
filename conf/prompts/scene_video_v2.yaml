@@ -1,0 +1,45 @@
+id: scene_video_v2
+version: 1
+modality: video
+context: "These {n} images are consecutive frames, one per second, from {t_start:.0f} s to {t_end:.0f} s of a forward-facing camera mounted on a car (the camera car). Left and right always mean the camera car's own left and right. "
+prompts:
+  - id: ego_motion
+    text: >-
+      What does the camera car itself do over these frames? Decide from how the scene moves between frames:
+      the scene growing and objects passing outward means moving forward; no change between frames means stopped;
+      objects approaching faster or slower over the frames means accelerating or braking; the whole scene sweeping to the right
+      in the image means the car turns LEFT, sweeping to the left means it turns RIGHT; lane markings sliding sideways under the car
+      means a lane change (markings moving right in the image = lane change to the LEFT).
+      First give a timeline: for each second, one of stopped, steady, accelerating, braking, turning left, turning right,
+      lane change left, lane change right, reversing, unclear. Then list the manoeuvres in the clip, each with the visual evidence
+      you used. Say "unclear" rather than guessing; do not infer motion from a single frame.
+  - id: agents
+    text: >-
+      Describe what other road users do over these frames: vehicles cutting in, overtaking, braking ahead, stopping, pulling out,
+      turning across the camera car's path or oncoming; pedestrians or cyclists crossing or stepping into the road.
+      For each, give the type of road user, the action, the side (left, ahead, right, behind) relative to the camera car,
+      the approximate second, and whether it enters the camera car's lane or path. Only report actions you can see change across frames.
+  - id: environment_changes
+    text: >-
+      What changes in the surroundings over these frames? For example entering or leaving a tunnel, rain starting or stopping,
+      lighting changes, road type changes, approaching a junction, roundabout, crossing or roadworks. Also state the weather,
+      lighting and road type at the start of the clip.
+  - id: discovery
+    text: >-
+      You are an experienced driving-safety engineer reviewing fleet recordings. Ignoring ordinary driving, does anything unusual,
+      rare, risky or near-miss happen in this clip? For example sudden braking, close passes, unexpected behaviour by others, objects
+      in the road, emergency vehicles, rule violations, or anything that would make this clip valuable for testing an automated
+      driving system. Describe each finding with the approximate second. If nothing stands out, say "nothing unusual".
+  - id: summary
+    text: >-
+      Summarise this clip in one sentence that someone could search for, e.g. "car brakes behind a bus pulling out at a rainy
+      night-time junction".
+structure:
+  instructions: >-
+    You turn descriptions of a short driving clip into one structured event record. The sources below describe the same clip:
+    answers from one or more video captioners (each answering several questions) and, if present, detector boxes from the middle
+    frame. Fill every field using only what the sources state or clearly imply; never invent. Left and right are the camera car's
+    own left and right. Put a manoeuvre in ego_action only if the sources give visual evidence for it; if they say "unclear" or
+    contradict each other, leave it out, set ego_confidence to low and record the conflict in source_disagreements.
+    Copy the per-second timeline into ego_timeline. Times are seconds within the clip. Use "unknown" or an empty list when the
+    sources do not say. Put every unusual or noteworthy finding in novel_findings.

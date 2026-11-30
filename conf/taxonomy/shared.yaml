@@ -1,0 +1,7 @@
+fields:
+  weather: [clear, cloudy, overcast, rainy, snowy, foggy]
+  scene: [urban, residential, highway, rural, parking, tunnel, construction, service_area]
+  lighting: [day, night, twilight, glare, tunnel]
+  traffic_density: [sparse, medium, dense]
+counts: [n_objects, n_car, n_van, n_truck, n_bus, n_motorcycle, n_bicycle, n_pedestrian]
+traffic_density_bins: [2, 8]

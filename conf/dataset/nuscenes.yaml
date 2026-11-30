@@ -1,0 +1,37 @@
+name: nuscenes
+results_dir: similarity/nuscenes
+metadata_file: ${site.artifacts_root}/datasets/nuscenes/metadata.csv.gz
+special_queries_canonical: ${hydra:runtime.cwd}/notebooks/special_queries_canonical.csv
+id_col: item_id
+views:
+  camera_frame:
+    {
+      modality: camera,
+      granularity: frame,
+      uri_template: "${site.datasets_root}/nuscenes/{camera_file}",
+    }
+  lidar_sweep:
+    {
+      modality: lidar,
+      granularity: frame,
+      uri_template: "${site.datasets_root}/nuscenes/{lidar_file}",
+    }
+  sequence: { modality: camera, granularity: scene, id_col: sequence_id }
+  text: { modality: text, granularity: text, generated: true }
+  clip: { modality: video, granularity: clip }
+  clip_caption: { modality: text, granularity: clip, generated: true }
+relations:
+  - { src: camera_frame, dst: lidar_sweep, kind: aligned }
+  - { src: camera_frame, dst: sequence, kind: parent, key: sequence_id }
+clips:
+  view: clip
+  frame_view: camera_frame
+  frame_id_col: item_id
+  sequence_col: sequence_id
+  sequence_view: sequence
+  time_col: timestamp
+  time_scale: 1.0e-6
+  fps: 1
+  chunk_s: 8
+  stride_s: 4
+  labels: ${site.artifacts_root}/datasets/nuscenes/clip_labels.jsonl

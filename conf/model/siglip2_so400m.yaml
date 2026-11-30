@@ -1,0 +1,6 @@
+name: siglip2-so400m-patch16-512
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.clip.SigLipEncoder
+    backbone_weights: "${oc.select:site.weights.siglip2_so400m,'google/siglip2-so400m-patch16-512'}"
+  camera: ${.text}

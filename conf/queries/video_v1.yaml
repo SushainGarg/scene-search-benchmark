@@ -1,0 +1,44 @@
+id: video_v1
+fields:
+  ego_action:
+    stopped: the car is standing still, waiting in traffic
+    stopping: the car slows down and comes to a stop
+    steady: the car drives steadily along the road
+    accelerating: the car accelerates and speeds up
+    braking: the car brakes and slows down
+    turning_left: the car turns left at a junction
+    turning_right: the car turns right at a junction
+    lane_change_left: the car changes lane to the left
+    lane_change_right: the car changes lane to the right
+    overtaking: the car overtakes another vehicle
+    reversing: the car reverses
+    parking: the car parks
+  agent:
+    car:cut_in: a car cuts in in front of the camera car
+    van:cut_in: a van cuts in in front of the camera car
+    truck:cut_in: a truck cuts in in front of the camera car
+    car:overtaking: a car overtakes the camera car
+    car:braking_ahead: the car in front brakes suddenly
+    truck:braking_ahead: the truck in front brakes
+    bus:pulling_out: a bus pulls out from a stop
+    car:pulling_out: a car pulls out into the road
+    car:turning_across: a car turns across the camera car's path
+    car:oncoming: an oncoming car passes on the other side of the road
+    truck:oncoming: an oncoming truck passes
+    pedestrian:crossing: a pedestrian crosses the road in front of the car
+    pedestrian:stepping_into_road: a pedestrian steps into the road
+    bicycle:crossing: a cyclist crosses the road
+    bicycle:overtaking: the car passes a cyclist
+    motorcycle:overtaking: a motorcycle overtakes the car
+    car:stopping: the car in front stops
+    bus:stopping: a bus stops at a bus stop
+  env_change:
+    enter_tunnel: the car drives into a tunnel
+    exit_tunnel: the car comes out of a tunnel
+    rain_starts: it starts raining while driving
+    lighting_change: the light changes while driving
+    road_type_change: the road changes type
+    approach_junction: the car approaches a junction
+    approach_roundabout: the car approaches a roundabout
+    approach_crossing: the car approaches a pedestrian crossing
+    roadworks: the car drives through roadworks

@@ -1,0 +1,16 @@
+defaults:
+  - site: public
+  - dataset: nuscenes
+  - source: dataset
+  - backend: qwen3_vl_8b_local
+  - device: auto
+  - _self_
+
+n: 10
+prompt: "Describe this driving scene in two sentences: weather, time of day, road type, traffic and any unusual objects."
+schema: null
+classes: null
+
+hydra:
+  run:
+    dir: ${site.artifacts_root}/hydra/smoke/${now:%Y-%m-%d_%H-%M-%S}

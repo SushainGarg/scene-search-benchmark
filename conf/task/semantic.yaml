@@ -1,0 +1,8 @@
+semantic:
+  type: retrieval
+  source: camera_frame
+  query: {view: text, from: metadata_fields, fields: [weather, scene, lighting, exposure, degradation, traffic_density]}
+  relevance: {rule: filter}
+  k: 24
+  eval_k: 8
+  templated: true

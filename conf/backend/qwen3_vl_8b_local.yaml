@@ -1,0 +1,10 @@
+name: qwen3-vl-8b
+client:
+  _target_: factor_pipeline.inference.hf_local.HFVLM
+  model_path: "${oc.select:site.weights.qwen3_vl_8b,'Qwen/Qwen3-VL-8B-Instruct'}"
+  dtype: "${oc.select:site.half_dtype,bfloat16}"
+  device_map: auto
+  batch_size: 4
+  max_new_tokens: 512
+  name: ${..name}
+serve: null

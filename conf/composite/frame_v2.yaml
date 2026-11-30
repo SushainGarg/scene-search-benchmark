@@ -1,0 +1,28 @@
+bootstrap: 1000
+alpha: 0.05
+seed: 0
+calibration_half: 0
+report_half: 1
+dirichlet_concentration: 50
+rank_samples: 1000
+weights_file: null
+group_weights: {ranking: 1.0, sets: 0.0, abstention: 1.0, zero_shot: 1.0}
+pool: [easy_v2, medium_v2, compose3_v2, hard_v2, special]
+metrics:
+  - {kind: map, benchmark: easy_v2, group: ranking, direction: 1}
+  - {kind: ndcg@8, benchmark: easy_v2, group: ranking, direction: 1}
+  - {kind: map@1000, benchmark: easy_v2, group: ranking, direction: 1}
+  - {kind: map, benchmark: medium_v2, group: ranking, direction: 1}
+  - {kind: map, benchmark: compose3_v2, group: ranking, direction: 1}
+  - {kind: map, benchmark: hard_v2, group: ranking, direction: 1}
+  - {kind: lift@8, benchmark: hard_v2, group: ranking, direction: 1}
+  - {kind: map, benchmark: easy_v2_grouped, group: ranking, direction: 1}
+  - {kind: map, benchmark: special, group: ranking, direction: 1}
+  - {kind: set_gain, benchmark: easy_v2, group: sets, direction: 1}
+  - {kind: set_gain, benchmark: medium_v2, group: sets, direction: 1}
+  - {kind: set_gain, benchmark: hard_v2, group: sets, direction: 1}
+  - {kind: auroc, benchmark: medium_null_v2, group: abstention, direction: 1}
+  - {kind: fpr@95, benchmark: medium_null_v2, group: abstention, direction: -1}
+  - {kind: auroc, benchmark: hard_null_v2, group: abstention, direction: 1}
+  - {kind: fpr@95, benchmark: hard_null_v2, group: abstention, direction: -1}
+  - {kind: balanced_accuracy, benchmark: semantic_v2, group: zero_shot, direction: 1}

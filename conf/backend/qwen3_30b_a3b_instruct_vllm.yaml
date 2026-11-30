@@ -1,0 +1,23 @@
+name: qwen3-30b-a3b-instruct
+client:
+  _target_: factor_pipeline.inference.openai_api.OpenAICompatibleVLM
+  base_url: ${site.vllm_urls.qwen3_30b_a3b_instruct}
+  model: Qwen/Qwen3-30B-A3B-Instruct-2507
+  max_concurrency: 32
+  max_tokens: 512
+  temperature: 0.0
+  completion: false
+  extra_body: null
+  name: ${..name}
+serve:
+  model_path: "${oc.select:site.weights.qwen3_30b_a3b_instruct,'Qwen/Qwen3-30B-A3B-Instruct-2507'}"
+  served_model_name: ${..client.model}
+  gpus: null
+  tensor_parallel_size: 2
+  pipeline_parallel_size: 1
+  data_parallel_size: 1
+  distributed_executor_backend: null
+  max_model_len: 32768
+  host: 0.0.0.0
+  port: 8000
+  extra_args: []

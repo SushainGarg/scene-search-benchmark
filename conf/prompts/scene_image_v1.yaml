@@ -1,0 +1,40 @@
+id: scene_image_v1
+version: 1
+modality: image
+context: "This image is from a forward-facing camera on a car driving on public roads. "
+prompts:
+  - id: environment
+    text: >-
+      Describe the environment. Weather (clear, cloudy, overcast, rain, snow, fog) and the visual evidence for it, such as a wet road, spray, raindrops or haze.
+      Time of day and lighting (daylight, dawn or dusk, night with street lights, night unlit, tunnel, low sun or glare).
+      Road type and layout (city street, residential, highway or motorway, rural road, parking area, junction, roundabout, construction zone).
+      Road surface (dry, wet, snow, ice, gravel, damaged). Say "unclear" for anything you cannot tell.
+  - id: road_users
+    text: >-
+      List every road user you can see: cars, vans, trucks, buses, motorcycles, bicycles, pedestrians, riders, animals, emergency or special vehicles.
+      For each kind give how many you can see and where they are relative to the camera (left, ahead, right, far ahead).
+      Say which, if any, are in or entering the camera car's lane, and what they appear to be doing (parked, moving, crossing, waiting).
+  - id: infrastructure
+    text: >-
+      Describe traffic control and road furniture: traffic signs (type, and any text or number you can read), traffic-light colour,
+      lane markings and whether they are clear or worn, pedestrian crossings, cones, barriers, temporary signs or roadworks.
+  - id: discovery
+    text: >-
+      You are an experienced driving-safety engineer reviewing fleet recordings to find valuable or risky situations.
+      Ignore the obvious basics (weather, road type, ordinary traffic). What in this image is unusual, rare, ambiguous or worth flagging
+      that a standard label set would miss? Consider unusual objects or vehicles, odd or risky behaviour, obstructions or debris,
+      damaged or temporary infrastructure, confusing lane layouts, occluded hazards, vulnerable road users in unexpected places,
+      and anything that would make this frame useful for training or testing an automated driving system.
+      List each finding with where it is in the image and how confident you are. If nothing stands out, say "nothing unusual".
+  - id: image_quality
+    text: >-
+      Is the camera view degraded? Look for blur, glare, overexposure, underexposure or darkness, raindrops, dirt, condensation or
+      ice on the lens or windscreen, and parts of the vehicle blocking the view. Say how much of the scene is affected.
+structure:
+  instructions: >-
+    You turn image descriptions into one structured record. The sources below describe the same image: answers from one or more
+    vision-language captioners (each answering several questions) and, if present, an open-vocabulary detector's boxes.
+    Fill every field using only what the sources state or clearly imply; never invent. Prefer facts that several sources agree on.
+    Use detector boxes with score of at least 0.35 to support counts and positions, and the captioners for everything else.
+    When sources conflict, choose the better-supported value and record the conflict in source_disagreements.
+    Use "unknown" or an empty list when the sources do not say. Put every unusual or noteworthy finding in novel_findings.

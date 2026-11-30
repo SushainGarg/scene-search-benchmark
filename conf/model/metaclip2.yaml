@@ -1,0 +1,6 @@
+name: metaclip2
+encoders:
+  text:
+    _target_: factor_pipeline.encoders.hf.HFEncoder
+    backbone_weights: ${site.weights.metaclip2}
+  camera: ${.text}

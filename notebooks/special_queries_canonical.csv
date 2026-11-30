@@ -1,0 +1,265 @@
+query_id,category,query,description,top_k,status,notes,query_type,difficulty,gt_source,meta
+1,infrastructure,bridge over roadway,"Road bridges, overpasses, flyovers crossing the driving route",20,Draft,Compare CLIP vs DINO,scene,easy,none,
+2,junction,roundabout junction,Circular road intersections and roundabouts,20,Draft,Good test of scene understanding,scene,easy,none,
+3,infrastructure,road tunnel entrance,Vehicles approaching or entering tunnels,20,Draft,Infrastructure retrieval benchmark,scene,medium,metadata,"{""lighting"": [""tunnel""]}"
+4,signage,motorway gantry,Overhead motorway sign structures,20,Draft,Signage and motorway semantics,object,medium,none,
+5,urban,pedestrian crossing,Zebra crossings and controlled crossings,20,Draft,Urban scene understanding,object,easy,none,
+6,junction,traffic light junction,Signal-controlled intersections,20,Draft,Traffic control infrastructure,scene,easy,none,
+7,hazard,roadworks and cones,Temporary roadworks infrastructure,20,Draft,Construction and disruption scenarios,scene,easy,none,
+8,junction,slip road merge,Motorway merge lanes and entry ramps,20,Draft,Road topology understanding,scene,medium,none,
+9,infrastructure,railway bridge,Road passing under or over railway bridges,20,Draft,Multi-infrastructure scene retrieval,object,medium,none,
+10,signage,large road sign,Directional and informational signage,20,Draft,Traffic sign retrieval,object,easy,none,
+11,infrastructure,service station entrance,Motorway service areas and entrances,20,Draft,Service infrastructure,scene,medium,none,
+12,junction,multi lane roundabout,Complex high-capacity roundabouts,20,Draft,Advanced junction understanding,scene,medium,none,
+13,junction,motorway exit junction,Exit ramps and diverging carriageways,20,Draft,Useful for route-related semantics,scene,medium,none,
+14,infrastructure,pedestrian footbridge,Bridges designed for pedestrians crossing roads,20,Draft,Fine-grained bridge retrieval,object,medium,none,
+15,road_geometry,sharp road bend,Significant road curvature and bends,20,Draft,Road geometry benchmark,scene,easy,none,
+16,road_geometry,dual carriageway,Divided road networks,20,Draft,Road-type semantic retrieval,scene,easy,none,
+17,urban,urban street canyon,Dense city streets with buildings on both sides,20,Draft,Urban context understanding,scene,easy,metadata,"{""scene"": [""urban""]}"
+18,urban,parked vehicles roadside,Roads containing stationary parked vehicles,20,Draft,Scene occupancy retrieval,scene,easy,none,
+19,infrastructure,motorway bridge shadow,Driving beneath large bridge structures,20,Draft,Challenging visual semantics,scene,medium,none,
+20,infrastructure,toll plaza approach,Approaches to toll booths or toll roads,20,Draft,Rare infrastructure query,scene,hard,none,
+21,infrastructure,road bridge,Road bridges crossing the driving route,20,Draft,Infrastructure,object,easy,none,
+22,infrastructure,inside tunnel,Driving through tunnels,20,Draft,Infrastructure,scene,easy,metadata,"{""lighting"": [""tunnel""]}"
+23,infrastructure,tunnel exit,Vehicles emerging from tunnels,20,Draft,Infrastructure,scene,medium,metadata,"{""lighting"": [""tunnel""]}"
+24,infrastructure,retaining wall,Roads alongside retaining walls,20,Draft,Infrastructure,object,medium,none,
+25,infrastructure,noise barrier,Motorway sound barrier structures,20,Draft,Infrastructure,object,medium,none,
+26,junction,t junction,Three-way road intersections,20,Draft,Topology,scene,medium,none,
+27,junction,crossroads,Four-way road intersections,20,Draft,Topology,scene,medium,none,
+28,junction,motorway entry slip road,Motorway entry ramps,20,Draft,Topology,scene,medium,none,
+29,junction,lane split,Roadways splitting into multiple directions,20,Draft,Topology,scene,medium,none,
+30,signage,motorway signs,Motorway information signs,20,Draft,Signage,object,easy,none,
+31,signage,overhead directional signs,Overhead lane guidance signs,20,Draft,Signage,object,medium,none,
+32,signage,electronic message board,Dynamic road information displays,20,Draft,Signage,object,medium,none,
+33,signage,roadworks signage,Temporary roadworks signs,20,Draft,Signage,object,medium,none,
+34,signage,speed limit signs,Posted speed restrictions,20,Draft,Signage,object,medium,none,
+35,urban,city centre traffic,High density urban traffic,20,Draft,Urban,scene,easy,metadata,"{""scene"": [""urban""], ""traffic_density"": [""dense""]}"
+36,urban,bus lane,Dedicated bus lanes,20,Draft,Urban,object,medium,none,
+37,urban,roadside shops,Commercial roadside environment,20,Draft,Urban,scene,easy,none,
+38,urban,residential street,Housing estate roads,20,Draft,Urban,scene,easy,none,
+39,urban,high street traffic,Town centre road scenes,20,Draft,Urban,scene,easy,none,
+40,rural,country road,Rural roads,20,Draft,Rural,scene,easy,metadata,"{""scene"": [""rural""]}"
+41,rural,narrow rural lane,Single-track country roads,20,Draft,Rural,scene,medium,none,
+42,rural,hedgerow road,Roads bordered by hedgerows,20,Draft,Rural,scene,medium,none,
+43,rural,farm entrance,Agricultural access points,20,Draft,Rural,object,hard,none,
+44,rural,rural crossroads,Rural intersections,20,Draft,Rural,scene,medium,none,
+45,rural,open countryside road,Roads through open fields,20,Draft,Rural,scene,easy,none,
+46,road_geometry,sweeping curve,Long gentle road curves,20,Draft,Geometry,scene,medium,none,
+47,road_geometry,hairpin bend,Very tight turns,20,Draft,Geometry,scene,hard,none,
+48,road_geometry,steep downhill road,Descending roads,20,Draft,Geometry,scene,medium,none,
+49,road_geometry,steep uphill road,Ascending roads,20,Draft,Geometry,scene,medium,none,
+50,road_geometry,road crest,Roads over hill crests,20,Draft,Geometry,scene,medium,none,
+51,traffic,heavy traffic motorway,Congested motorway traffic,20,Draft,Traffic,scene,easy,metadata,"{""scene"": [""highway""], ""traffic_density"": [""dense""]}"
+52,traffic,light traffic motorway,Sparse motorway traffic,20,Draft,Traffic,scene,easy,metadata,"{""scene"": [""highway""], ""traffic_density"": [""sparse""]}"
+53,traffic,stationary traffic queue,Stopped traffic,20,Draft,Traffic,scene,medium,none,
+54,traffic,large truck ahead,Prominent HGV vehicles,20,Draft,Traffic,object,easy,metadata,"{""n_truck"": {""min"": 1}}"
+55,traffic,bus ahead,Road scenes containing buses,20,Draft,Traffic,object,easy,metadata,"{""n_bus"": {""min"": 1}}"
+56,traffic,motorcycle traffic,Motorcycles visible in scene,20,Draft,Traffic,object,medium,metadata,"{""n_motorcycle"": {""min"": 1}}"
+57,traffic,emergency vehicle,"Police, fire or ambulance vehicles",20,Draft,Traffic,object,hard,none,
+58,hazard,flooded roadway,Standing water on roads,20,Draft,Rare,scene,hard,none,
+59,weather_lighting,snow covered road,Snow conditions,20,Draft,Rare,attribute,medium,none,
+60,hazard,accident scene,Vehicle incidents,20,Draft,Rare,scene,hard,none,
+61,hazard,breakdown vehicle,Stopped vehicle on roadside,20,Draft,Rare,object,hard,none,
+62,infrastructure,level crossing,Rail crossings,20,Draft,Rare,scene,hard,none,
+63,weather_lighting,low sun glare,Driving directly into blinding low-angle sunlight or solar glare,20,Draft,VisualDegradation,attribute,easy,metadata,"{""lighting"": [""glare""]}"
+64,weather_lighting,active windshield wipers,Rainy driving scenes with active wiper blades sweeping the field of view,20,Draft,VisualDegradation,object,medium,none,
+65,weather_lighting,dense fog embankment,Low visibility driving conditions caused by heavy fog or mist,20,Draft,Environmental,attribute,hard,none,
+66,hazard,animal on roadway,"Livestock, wildlife, or domestic animals on or near the driving lane",20,Draft,EdgeCase,object,hard,none,
+67,hazard,fallen road debris,"Obstacles such as shed cargo, tree branches, or tire treads in the carriageway",20,Draft,EdgeCase,object,hard,none,
+68,traffic,oversized load transport,Heavy haulage or wide-load trucks accompanied by escort vehicles,20,Draft,Traffic,object,hard,none,
+69,vru,cyclist hand signaling,Cyclists indicating turns or lane changes in active traffic lanes,20,Draft,FineGrained,object,hard,none,
+70,signage,variable speed limit gantry,Dynamic electronic gantries displaying active variable speed limits,20,Draft,Signage,object,medium,none,
+71,signage,tidal flow lane signal,Reversible or tidal flow lanes managed by overhead green arrow or red X signals,20,Draft,Infrastructure,object,hard,none,
+72,weather_lighting,wet asphalt reflections,Night or rainy driving scenes showing strong light reflections on wet pavement,20,Draft,VisualSemantics,attribute,medium,metadata,"{""road_surface"": [""Asphalt|Wet"", ""Wet|Asphalt"", ""Asphalt|Wet|Construction areas""]}"
+73,vru,traffic flagger,"Construction personnel directing traffic using flags, paddles, or hand gestures",20,Draft,HumanAction,object,hard,none,
+74,infrastructure,drawbridge or bascule bridge,"Movable road bridges over waterways, open or closed",20,Draft,RareInfrastructure,object,hard,none,
+75,road_geometry,unpaved road transition,"Roadway surface transition from asphalt to gravel, dirt, or cobblestone",20,Draft,RoadSurface,scene,hard,none,
+76,infrastructure,tram rail track corridor,Roadways with integrated or adjacent streetcar and light rail tracks,20,Draft,MultiModalTransit,object,medium,none,
+77,traffic,illuminated brake light chain,Platoon of preceding vehicles displaying activated brake lights,20,Draft,DynamicTraffic,scene,medium,none,
+78,weather_lighting,overhead structure shadow,Harsh geometric shadows cast across multiple lanes by gantries or bridges,20,Draft,VisualLighting,attribute,medium,none,
+79,vru,school zone crossing guard,Active school crossings with crossing guards holding stop paddles,20,Draft,SafetyScenarios,object,hard,none,
+80,infrastructure,hard shoulder breakdown bay,Motorway emergency refuge areas and hard shoulders,20,Draft,HighwayTopology,scene,medium,none,
+81,traffic,towing vehicle,"Passenger cars or trucks towing trailers, caravans, or broken-down vehicles",20,Draft,Traffic,object,medium,none,
+82,weather_lighting,glare from oncoming headlights,Night driving with strong illumination and glare from opposing traffic headlights,20,Draft,VisualDegradation,attribute,medium,none,
+83,hazard,temporary yellow lane markings,Construction zones featuring temporary yellow or orange lane paint overriding white lines,20,Draft,FineGrained,object,hard,none,
+84,infrastructure,charge point station,Electric vehicle charging hubs adjacent to roadways or service bays,20,Draft,Infrastructure,object,hard,none,
+85,vru,vulnerable road user group,"Groups of pedestrians, electric scooters, or cyclists sharing the carriageway",20,Draft,Urban Semantics,object,medium,none,
+86,hazard,pothole and surface damage,"Severely degraded pavement, potholes, and broken asphalt",20,Draft,RoadSurface,object,hard,none,
+87,scenario,a vehicle pulling out unexpectedly from a blind driveway onto a main road under low light,Vehicle suddenly merging from a blind spot in low-light conditions,20,Draft,LongFormEdgeCase,compositional,hard,none,
+88,scenario,approaching a busy multi-lane roundabout in heavy rain with high water spray from trucks,Complex junction navigation under heavy precipitation and spray-induced visual degradation,20,Draft,LongFormVisualDegradation,compositional,hard,none,
+89,scenario,driving under an ancient stone arch bridge overpass on a narrow country road during sunset,Specific architectural overpass in rural golden-hour lighting,20,Draft,LongFormInfrastructure,compositional,hard,none,
+90,scenario,a cyclist wearing a high-visibility jacket hand signaling a turn across active traffic lanes,Vulnerable road user intent signaling and high-contrast clothing retrieval,20,Draft,LongFormSafety,compositional,hard,none,
+91,scenario,an emergency vehicle with flashing blue lights filtering through congested standstill traffic,Emergency response vehicle interactions and clearing behavior in traffic jams,20,Draft,LongFormTraffic,compositional,hard,none,
+92,scenario,entering a brightly lit highway tunnel directly from strong blinding sunlight,High dynamic range (HDR) light transition from direct sunlight to artificial tunnel lighting,20,Draft,LongFormHDR,compositional,hard,none,
+93,scenario,passing a construction zone on a motorway with temporary yellow lane markings overriding white lines,Multi-element roadworks navigation with altered lane geometry,20,Draft,LongFormRoadworks,compositional,hard,none,
+94,scenario,driving behind a flatbed truck carrying an overhanging load of long steel beams,Overhanging cargo and following oversized loads,20,Draft,LongFormCargo,compositional,hard,none,
+95,scenario,a pedestrian walking a dog crossing an uncontrolled zebra crossing on a wet urban street at night,Urban night driving with pedestrians and surface reflections,20,Draft,LongFormUrbanNight,compositional,hard,none,
+96,scenario,navigating a steep winding mountain road with sharp hairpin turns and snow slush on road shoulders,Complex road geometry under partial winter conditions,20,Draft,LongFormGeometry,compositional,hard,none,
+97,scenario,a delivery van stopped on the hard shoulder of a dual carriageway with hazard lights flashing,Stationary vehicle on high-speed road margins,20,Draft,LongFormMotorway,compositional,hard,none,
+98,scenario,traffic lights changing to red at a wet city intersection with neon store signs reflecting off asphalt,Multi-source urban light reflections and signal-controlled junctions,20,Draft,LongFormNightReflections,compositional,hard,none,
+99,scenario,a flock of birds suddenly flying low across an open rural road in front of the vehicle,Dynamic biological hazard and sudden visual occlusion across the driving path,20,Draft,LongFormDynamicHazard,compositional,hard,none,
+100,scenario,driving up to a railway level crossing with active flashing red lights and lowering barrier arms,Active railway crossing safety infrastructure,20,Draft,LongFormLevelCrossing,compositional,hard,none,
+101,scenario,merging onto a busy dual carriageway from an entry slip road while matching the speed of heavy traffic,High-speed merging topology and lane matching,20,Draft,LongFormTopology,compositional,hard,none,
+102,vru,child walking near the kerb,Children on or near the pavement edge,20,Draft,,object,hard,none,
+103,vru,wheelchair user crossing the road,Wheelchair users in or at the carriageway,20,Draft,,object,hard,none,
+104,vru,person pushing a pram at a crossing,Pedestrians with prams or buggies at crossings,20,Draft,,object,hard,none,
+105,vru,e-scooter rider in the carriageway,Electric scooter riders sharing the road,20,Draft,,object,hard,none,
+106,vru,horse rider on a rural lane,Equestrians on country roads,20,Draft,,object,hard,none,
+107,vru,group of cyclists riding two abreast,Cycling groups occupying the lane,20,Draft,,object,medium,none,
+108,vru,pedestrian stepping out between parked cars,Occluded pedestrians emerging between vehicles,20,Draft,,object,hard,none,
+109,vru,jogger running along the road edge,Runners on the road margin,20,Draft,,object,hard,none,
+110,vru,people waiting at a bus stop,Pedestrians gathered at bus stops,20,Draft,,object,medium,none,
+111,vru,road worker in high-visibility clothing,Workers in hi-vis near live traffic,20,Draft,,object,medium,none,
+112,vru,pedestrian looking at a phone while crossing,Distracted pedestrians in the road,20,Draft,,object,hard,none,
+113,vru,person with an umbrella crossing in the rain,Pedestrians crossing during rainfall,20,Draft,,object,hard,none,
+114,vru,motorcyclist filtering between lanes,Motorcycles passing between queued vehicles,20,Draft,,object,hard,none,
+115,vru,delivery rider on a moped,Couriers on mopeds in traffic,20,Draft,,object,hard,none,
+116,vru,elderly pedestrian with a walking stick,Older pedestrians at or near the road,20,Draft,,object,hard,none,
+117,uk_eu_infrastructure,mini roundabout,Small painted roundabouts,20,Draft,,object,medium,none,
+118,uk_eu_infrastructure,yellow box junction,Yellow criss-cross box markings at junctions,20,Draft,,object,medium,none,
+119,uk_eu_infrastructure,speed camera,Fixed roadside speed cameras,20,Draft,,object,hard,none,
+120,uk_eu_infrastructure,average speed camera gantry,Average speed check cameras on gantries,20,Draft,,object,hard,none,
+121,uk_eu_infrastructure,cattle grid,Cattle grids across rural roads,20,Draft,,object,hard,none,
+122,uk_eu_infrastructure,single-track road with passing place,Narrow roads with passing bays,20,Draft,,scene,hard,none,
+123,uk_eu_infrastructure,national speed limit sign,White circular sign with black diagonal stripe,20,Draft,,object,hard,none,
+124,uk_eu_infrastructure,puffin crossing with push button,Signal-controlled pedestrian crossings with call buttons,20,Draft,,object,hard,none,
+125,uk_eu_infrastructure,zebra crossing with belisha beacons,Zebra crossings marked by flashing amber globes,20,Draft,,object,medium,none,
+126,uk_eu_infrastructure,red route double red lines,No-stopping red route markings,20,Draft,,object,hard,none,
+127,uk_eu_infrastructure,double yellow lines along the kerb,No-waiting kerbside markings,20,Draft,,object,medium,none,
+128,uk_eu_infrastructure,bus stop layby,Recessed bus stop bays,20,Draft,,object,medium,none,
+129,uk_eu_infrastructure,cycle lane with blue signs,Signed dedicated cycle lanes,20,Draft,,object,medium,none,
+130,uk_eu_infrastructure,contraflow cycle lane,Cycle lanes running against traffic flow,20,Draft,,object,hard,none,
+131,uk_eu_infrastructure,tram stop platform,Tram stops at street level,20,Draft,,object,medium,none,
+132,uk_eu_infrastructure,tram overhead catenary wires,Overhead power lines for trams,20,Draft,,object,medium,none,
+133,uk_eu_infrastructure,cobblestone street,Streets paved with cobblestones or setts,20,Draft,,attribute,medium,none,
+134,uk_eu_infrastructure,trolleybus overhead wires,Twin overhead wires for trolleybuses,20,Draft,,object,hard,none,
+135,uk_eu_infrastructure,narrow village street with stone walls,Tight village roads lined by stone walls,20,Draft,,scene,medium,none,
+136,uk_eu_infrastructure,level crossing with half barriers,Railway crossings with half-width barriers,20,Draft,,object,hard,none,
+137,vehicle_types,tractor on the road,Agricultural tractors in traffic,20,Draft,,object,medium,none,
+138,vehicle_types,car towing a caravan,Caravans being towed,20,Draft,,object,medium,none,
+139,vehicle_types,horse box trailer,Horse boxes and livestock trailers,20,Draft,,object,hard,none,
+140,vehicle_types,refuse collection lorry,Bin lorries collecting waste,20,Draft,,object,hard,none,
+141,vehicle_types,car transporter lorry,Lorries carrying multiple cars,20,Draft,,object,hard,none,
+142,vehicle_types,double-decker bus,Two-storey buses,20,Draft,,object,medium,none,
+143,vehicle_types,articulated lorry turning,Articulated HGVs manoeuvring at junctions,20,Draft,,object,hard,none,
+144,vehicle_types,cement mixer truck,Concrete mixer lorries,20,Draft,,object,hard,none,
+145,vehicle_types,police car,Marked police vehicles,20,Draft,,object,hard,none,
+146,vehicle_types,ambulance,Ambulances in traffic,20,Draft,,object,hard,none,
+147,vehicle_types,fire engine,Fire appliances on the road,20,Draft,,object,hard,none,
+148,vehicle_types,taxi,Taxis and cabs,20,Draft,,object,medium,none,
+149,vehicle_types,motorhome,Motorhomes and campervans,20,Draft,,object,medium,none,
+150,vehicle_types,agricultural machinery on the road,Harvesters and wide farm machinery on public roads,20,Draft,,object,hard,none,
+151,vehicle_types,learner car with L plates,Cars displaying learner plates,20,Draft,,object,hard,none,
+152,sensor_degradation,dirt on the camera lens,Lens soiling obscuring the view,20,Draft,,attribute,easy,metadata,"{""degradation"": [""Dirt""]}"
+153,sensor_degradation,raindrops on the windscreen,Water droplets distorting the view,20,Draft,,attribute,easy,metadata,"{""degradation"": [""Raindrop""]}"
+154,sensor_degradation,motion blurred image,Frames degraded by motion blur,20,Draft,,attribute,easy,metadata,"{""degradation"": [""Blur""]}"
+155,sensor_degradation,washed out overexposed image,Overexposed frames with clipped highlights,20,Draft,,attribute,easy,metadata,"{""exposure"": [""Overexposed""]}"
+156,sensor_degradation,very dark underexposed image,Underexposed frames lacking detail,20,Draft,,attribute,easy,metadata,"{""exposure"": [""Underexposed""]}"
+157,sensor_degradation,blurry image at night,Motion blur in night driving,20,Draft,,compositional,medium,metadata,"{""degradation"": [""Blur""], ""lighting"": [""night""]}"
+158,sensor_degradation,raindrops on the lens at night,Water droplets on the lens after dark,20,Draft,,compositional,medium,metadata,"{""degradation"": [""Raindrop""], ""lighting"": [""night""]}"
+159,sensor_degradation,dirty lens in bright sunshine,Lens soiling highlighted by strong sun,20,Draft,,compositional,medium,metadata,"{""degradation"": [""Dirt""], ""lighting"": [""day""]}"
+160,sensor_degradation,condensation on the windscreen,Misted or fogged windscreen,20,Draft,,attribute,hard,none,
+161,sensor_degradation,wiper streaks across the windscreen,Smears left by wiper blades,20,Draft,,attribute,hard,none,
+162,weather_lighting,cloudy sky over the road,Cloudy weather conditions,20,Draft,,attribute,easy,metadata,"{""weather"": [""cloudy""]}"
+163,weather_lighting,clear blue sky,Clear weather conditions,20,Draft,,attribute,easy,metadata,"{""weather"": [""clear""]}"
+164,weather_lighting,driving in the rain,Rainy weather conditions,20,Draft,,attribute,easy,metadata,"{""weather"": [""rainy""]}"
+165,weather_lighting,grey overcast sky,Overcast weather conditions,20,Draft,,attribute,medium,metadata,"{""weather"": [""overcast""]}"
+166,weather_lighting,snowy conditions,Snowy weather conditions,20,Draft,,attribute,medium,metadata,"{""weather"": [""snowy""]}"
+167,weather_lighting,driving at night,Night-time driving,20,Draft,,attribute,easy,metadata,"{""lighting"": [""night""]}"
+168,weather_lighting,dark street lit by streetlights,Artificially lit streets after dark,20,Draft,,attribute,medium,metadata,"{""lighting"": [""night""]}"
+169,weather_lighting,strong sun glare,Direct sunlight glare in the frame,20,Draft,,attribute,easy,metadata,"{""lighting"": [""glare""]}"
+170,weather_lighting,bright sunny day,Bright sunshine conditions,20,Draft,,attribute,easy,metadata,"{""lighting"": [""day""]}"
+171,weather_lighting,inside a road tunnel,Tunnel interior driving,20,Draft,,scene,easy,metadata,"{""lighting"": [""tunnel""]}"
+172,weather_lighting,exiting a tunnel into daylight,Transition from tunnel to daylight,20,Draft,,scene,medium,metadata,"{""lighting"": [""tunnel""]}"
+173,weather_lighting,entering a tunnel,Transition from daylight into a tunnel,20,Draft,,scene,medium,metadata,"{""lighting"": [""tunnel""]}"
+174,weather_lighting,wet road surface,Wet asphalt conditions,20,Draft,,attribute,easy,metadata,"{""road_surface"": [""Asphalt|Wet"", ""Wet|Asphalt"", ""Asphalt|Wet|Construction areas""]}"
+175,weather_lighting,dusk twilight sky,Low light at dusk,20,Draft,,attribute,medium,none,
+176,environment,motorway driving,Motorway and A-road environments,20,Draft,,scene,easy,metadata,"{""scene"": [""highway""]}"
+177,environment,suburban street,Suburban environments,20,Draft,,scene,easy,metadata,"{""scene"": [""residential""]}"
+178,environment,busy city centre street,Dense urban environments,20,Draft,,scene,easy,metadata,"{""scene"": [""urban""]}"
+179,environment,car park,Parking areas,20,Draft,,scene,medium,metadata,"{""scene"": [""parking""]}"
+180,environment,construction site,Construction site environments,20,Draft,,scene,hard,metadata,"{""scene"": [""construction""]}"
+181,environment,road works zone,Active road works environments,20,Draft,,scene,hard,metadata,"{""scene"": [""construction""]}"
+182,environment,heavy traffic,Dense traffic conditions,20,Draft,,scene,easy,metadata,"{""traffic_density"": [""dense""]}"
+183,environment,quiet road with little traffic,Sparse traffic conditions,20,Draft,,scene,easy,metadata,"{""traffic_density"": [""sparse""]}"
+184,negation,empty road with no vehicles,"No cars, vans, trucks or buses in view",20,Draft,,negation,hard,metadata,"{""n_car"": {""max"": 0}, ""n_van"": {""max"": 0}, ""n_truck"": {""max"": 0}, ""n_bus"": {""max"": 0}}"
+185,negation,city street with no pedestrians,Dense urban scene without pedestrians,20,Draft,,negation,hard,metadata,"{""scene"": [""urban""], ""n_pedestrian"": {""max"": 0}}"
+186,negation,motorway with no trucks,Motorway scene without HGVs,20,Draft,,negation,hard,metadata,"{""scene"": [""highway""], ""n_truck"": {""max"": 0}}"
+187,negation,road with no other cars,No cars in view,20,Draft,,negation,hard,metadata,"{""n_car"": {""max"": 0}}"
+188,negation,rural road with no cyclists,Country road without cyclists,20,Draft,,negation,hard,metadata,"{""scene"": [""rural""], ""n_bicycle"": {""max"": 0}}"
+189,negation,"dry road, not wet",Dry asphalt only,20,Draft,,negation,hard,metadata,"{""road_surface"": [""Asphalt|Dry"", ""Dry|Asphalt""]}"
+190,negation,"daytime scene, not night",Daylight lighting only,20,Draft,,negation,hard,metadata,"{""lighting"": [""day""]}"
+191,negation,junction without traffic lights,Uncontrolled junctions,20,Draft,,negation,hard,none,
+192,negation,rural road with no road markings,Unmarked country roads,20,Draft,,negation,hard,none,
+193,negation,urban street without parked cars,Clear kerbsides in town,20,Draft,,negation,hard,none,
+194,counting,exactly one car ahead,A single car in view,20,Draft,,counting,hard,metadata,"{""n_car"": {""min"": 1, ""max"": 1}}"
+195,counting,a single pedestrian,Exactly one pedestrian in view,20,Draft,,counting,hard,metadata,"{""n_pedestrian"": {""min"": 1, ""max"": 1}}"
+196,counting,a crowd of pedestrians,Five or more pedestrians,20,Draft,,counting,hard,metadata,"{""n_pedestrian"": {""min"": 5}}"
+197,counting,three or more trucks,At least three HGVs,20,Draft,,counting,hard,metadata,"{""n_truck"": {""min"": 3}}"
+198,counting,two buses,Exactly two buses,20,Draft,,counting,hard,metadata,"{""n_bus"": {""min"": 2, ""max"": 2}}"
+199,counting,several cyclists,Two or more cyclists,20,Draft,,counting,hard,metadata,"{""n_bicycle"": {""min"": 2}}"
+200,counting,a motorcycle on the road,At least one motorcycle,20,Draft,,counting,medium,metadata,"{""n_motorcycle"": {""min"": 1}}"
+201,counting,many cars in congestion,Twenty or more cars,20,Draft,,counting,hard,metadata,"{""n_car"": {""min"": 20}}"
+202,counting,a van and a truck together,At least one van and one truck,20,Draft,,counting,hard,metadata,"{""n_van"": {""min"": 1}, ""n_truck"": {""min"": 1}}"
+203,counting,several vans,Three or more vans,20,Draft,,counting,hard,metadata,"{""n_van"": {""min"": 3}}"
+204,spatial,cyclist to the left of a bus,Relative position of cyclist and bus,20,Draft,,spatial,hard,programmatic,
+205,spatial,pedestrian in front of a parked van,Pedestrian partially ahead of a parked van,20,Draft,,spatial,hard,programmatic,
+206,spatial,truck in the lane to the right,HGV in the adjacent right lane,20,Draft,,spatial,hard,programmatic,
+207,spatial,car directly ahead with brake lights on,Lead vehicle braking in ego lane,20,Draft,,spatial,hard,programmatic,
+208,spatial,vehicle overtaking on the right,Vehicle passing on the right side,20,Draft,,spatial,hard,programmatic,
+209,spatial,pedestrian on the right-hand pavement,Pedestrian on the right footway,20,Draft,,spatial,hard,programmatic,
+210,spatial,traffic light on the left side of the road,Signal head positioned on the left,20,Draft,,spatial,hard,programmatic,
+211,spatial,motorcycle between two cars,Motorcycle positioned between vehicles,20,Draft,,spatial,hard,programmatic,
+212,spatial,bus pulling in on the left,Bus moving to a left-side stop,20,Draft,,spatial,hard,programmatic,
+213,spatial,car parked on the pavement,Vehicle parked on the footway,20,Draft,,spatial,hard,programmatic,
+214,spatial,oncoming car in our lane,Opposing vehicle in the ego lane,20,Draft,,spatial,hard,programmatic,
+215,spatial,cyclist behind a parked car,Cyclist partially occluded by a parked car,20,Draft,,spatial,hard,programmatic,
+216,compositional,rainy night in the city,"Rain, night and dense urban",20,Draft,,compositional,hard,metadata,"{""weather"": [""rainy""], ""lighting"": [""night""], ""scene"": [""urban""]}"
+217,compositional,motorway in bright sunshine,Motorway under bright sun,20,Draft,,compositional,medium,metadata,"{""scene"": [""highway""], ""lighting"": [""day""]}"
+218,compositional,snowy country road,Snow on a country road,20,Draft,,compositional,hard,metadata,"{""weather"": [""snowy""], ""scene"": [""rural""]}"
+219,compositional,sun glare on an urban street,Sun glare in dense urban,20,Draft,,compositional,hard,metadata,"{""lighting"": [""glare""], ""scene"": [""urban""]}"
+220,compositional,night motorway with heavy traffic,"Night, motorway and dense traffic",20,Draft,,compositional,hard,metadata,"{""lighting"": [""night""], ""scene"": [""highway""], ""traffic_density"": [""dense""]}"
+221,compositional,wet suburban road at night,"Wet surface, suburban, night",20,Draft,,compositional,hard,metadata,"{""road_surface"": [""Asphalt|Wet"", ""Wet|Asphalt"", ""Asphalt|Wet|Construction areas""], ""scene"": [""residential""], ""lighting"": [""night""]}"
+222,compositional,overcast motorway with light traffic,"Overcast, motorway, sparse traffic",20,Draft,,compositional,hard,metadata,"{""weather"": [""overcast""], ""scene"": [""highway""], ""traffic_density"": [""sparse""]}"
+223,compositional,clear day on a country road with no cars,"Clear weather, country road, no cars",20,Draft,,compositional,hard,metadata,"{""weather"": [""clear""], ""scene"": [""rural""], ""n_car"": {""max"": 0}}"
+224,compositional,lit suburban street at night with pedestrians,Dark lit suburban scene with pedestrians,20,Draft,,compositional,hard,metadata,"{""lighting"": [""night""], ""scene"": [""residential""], ""n_pedestrian"": {""min"": 1}}"
+225,compositional,raindrops on the lens on a rainy motorway,"Raindrop degradation, rain, motorway",20,Draft,,compositional,hard,metadata,"{""degradation"": [""Raindrop""], ""weather"": [""rainy""], ""scene"": [""highway""]}"
+226,compositional,dark underexposed city street at night,"Underexposed, night, dense urban",20,Draft,,compositional,hard,metadata,"{""exposure"": [""Underexposed""], ""lighting"": [""night""], ""scene"": [""urban""]}"
+227,compositional,overexposed tunnel exit,Overexposure at a tunnel exit,20,Draft,,compositional,hard,metadata,"{""exposure"": [""Overexposed""], ""lighting"": [""tunnel""]}"
+228,compositional,construction area on a wet road,Wet asphalt in a construction area,20,Draft,,compositional,hard,metadata,"{""road_surface"": [""Asphalt|Wet|Construction areas""]}"
+229,compositional,cloudy city centre in heavy traffic,"Cloudy, dense urban, dense traffic",20,Draft,,compositional,medium,metadata,"{""weather"": [""cloudy""], ""scene"": [""urban""], ""traffic_density"": [""dense""]}"
+230,compositional,trucks on the motorway at night,Motorway at night with HGVs,20,Draft,,compositional,hard,metadata,"{""scene"": [""highway""], ""lighting"": [""night""], ""n_truck"": {""min"": 1}}"
+231,paraphrase,roundabout,Paraphrase set: roundabout,20,Draft,paraphrase_roundabout,paraphrase,easy,none,
+232,paraphrase,circular junction,Paraphrase set: roundabout,20,Draft,paraphrase_roundabout,paraphrase,medium,none,
+233,paraphrase,traffic circle,Paraphrase set: roundabout,20,Draft,paraphrase_roundabout,paraphrase,medium,none,
+234,paraphrase,car entering a roundabout,Paraphrase set: roundabout,20,Draft,paraphrase_roundabout,paraphrase,medium,none,
+235,paraphrase,inside a tunnel,Paraphrase set: tunnel,20,Draft,paraphrase_tunnel,paraphrase,easy,metadata,"{""lighting"": [""tunnel""]}"
+236,paraphrase,driving through a road tunnel,Paraphrase set: tunnel,20,Draft,paraphrase_tunnel,paraphrase,easy,metadata,"{""lighting"": [""tunnel""]}"
+237,paraphrase,tunnel interior with lights,Paraphrase set: tunnel,20,Draft,paraphrase_tunnel,paraphrase,medium,metadata,"{""lighting"": [""tunnel""]}"
+238,paraphrase,underpass,Paraphrase set: tunnel,20,Draft,paraphrase_tunnel,paraphrase,medium,metadata,"{""lighting"": [""tunnel""]}"
+239,paraphrase,night driving,Paraphrase set: night,20,Draft,paraphrase_night,paraphrase,easy,metadata,"{""lighting"": [""night""]}"
+240,paraphrase,dark road at night,Paraphrase set: night,20,Draft,paraphrase_night,paraphrase,easy,metadata,"{""lighting"": [""night""]}"
+241,paraphrase,nighttime scene,Paraphrase set: night,20,Draft,paraphrase_night,paraphrase,easy,metadata,"{""lighting"": [""night""]}"
+242,paraphrase,driving after sunset,Paraphrase set: night,20,Draft,paraphrase_night,paraphrase,medium,metadata,"{""lighting"": [""night""]}"
+243,temporal,vehicle cutting in from the adjacent lane,Cut-in manoeuvre; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+244,temporal,car braking hard ahead,Lead vehicle emergency braking; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+245,temporal,ego vehicle changing lanes,Ego lane change; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+246,temporal,overtaking a slow truck,Ego overtake of an HGV; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+247,temporal,vehicle running a red light,Red light violation; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+248,temporal,pedestrian stepping into the road,Pedestrian entering the carriageway; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+249,temporal,car reversing out of a parking space,Reversing vehicle; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+250,temporal,merging traffic squeezing into a gap,Aggressive merge; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+251,temporal,oncoming vehicle making a U-turn,U-turn by opposing traffic; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+252,temporal,vehicle stopping suddenly at a zebra crossing,Sudden stop at a crossing; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+253,temporal,bus pulling out from a stop,Bus re-entering traffic; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+254,temporal,emergency vehicle approaching from behind,Emergency vehicle closing from the rear; needs clip-level retrieval,20,Draft,T3,temporal,hard,none,
+255,long_tail_hazard,shopping trolley in the road,Abandoned trolley in the carriageway,20,Draft,,object,hard,none,
+256,long_tail_hazard,mattress lying on the motorway,Large shed load on a motorway,20,Draft,,object,hard,none,
+257,long_tail_hazard,tyre debris in the lane,Tyre fragments on the road,20,Draft,,object,hard,none,
+258,long_tail_hazard,fallen tree across the road,Tree blocking the carriageway,20,Draft,,object,hard,none,
+259,long_tail_hazard,deer at the roadside,Deer near or on the road,20,Draft,,object,hard,none,
+260,long_tail_hazard,sheep on a rural road,Sheep on or beside a country road,20,Draft,,object,hard,none,
+261,long_tail_hazard,broken-down car with its bonnet up,Disabled vehicle with raised bonnet,20,Draft,,object,hard,none,
+262,long_tail_hazard,vehicle driving the wrong way,Wrong-way driver,20,Draft,,scene,hard,none,
+263,long_tail_hazard,traffic cones knocked over into the lane,Displaced cones in the carriageway,20,Draft,,object,hard,none,
+264,long_tail_hazard,smoke from a vehicle fire,Smoke from a burning vehicle,20,Draft,,object,hard,none,
