@@ -1,32 +1,38 @@
 # Scene Search Benchmark
 
-An evaluation suite for scene search over driving data. Given a description ("rainy night in the city", "a road with no cars"), it measures how well a model finds the matching frames, clips or scenes, whether it can say that nothing matches, and what that costs. It covers embedding models, multimodal embedders, VLMs and LLMs under one config-driven protocol.
+An evaluation suite for scene search over driving data. Given a description ("rainy night in the city", "a road with no cars"), it measures how well a model finds the matching frames, clips or scenes, whether it can say that nothing matches, and what that costs. It covers CLIP-style embedders, multimodal-LLM embedders, video embedders, VLMs and LLMs under one config-driven protocol, and adds tools to explain the results.
 
-- **Datasets:** BDD100K, ACDC, nuScenes, Mapillary Vistas, any image list, plus private data through an adapter, all mapped to one shared vocabulary.
-- **Tasks:** text → frame / clip retrieval at several difficulty levels, null queries (abstention), zero-shot classification, image → text, camera → LiDAR, near-duplicate and embedding-space analysis.
-- **Statistics:** ranx metrics, bootstrap CIs, paired significance, random / oracle / shortcut-prior rows, sequence-grouped scoring, model agreement, a documented composite score, latency and memory.
+- **Datasets:** BDD100K, ACDC, nuScenes, Mapillary Vistas, any image list or folder of videos, all mapped to one shared label vocabulary so numbers compare across datasets.
+- **Tasks:** text → frame and text → clip retrieval at several difficulty levels (single attributes, compositions, counts, rare concepts), null queries (abstention), set retrieval, zero-shot classification, video motion and moment retrieval, caption retrieval, near-duplicate and embedding-space analysis.
+- **Statistics:** ranx metrics, AP normalised by min(R, k), bootstrap CIs, paired Wilcoxon tests with Holm correction pooled across splits, random / oracle / metadata-prior reference rows, model agreement, and a documented composite score with rank-stability checks.
+- **Analysis:** semantic axes of the embedding space (PCA, ICA, NMF, sparse dictionaries, sparse autoencoders, SpLiCE, probes), encoding-vs-alignment failure analysis of text queries, query steering and ablation, CKA between models, motion probes on video.
 - **VLM / LLM tooling:** image and video annotation (captions, structured tags, boxes, events), caption-then-retrieve, LLM query decomposition, vLLM or local serving.
+- **Figures:** one command draws every figure (leaderboards, significance tiers, failure maps, query galleries, axes) from saved results.
+- **Scale:** the same command runs locally, as a Kubernetes job or as a Slurm array.
 
 ## Install
 
 ```bash
-uv sync                                                # core (local .npy store, no tracking)
-uv sync --extra mllm --extra vlm --extra video         # multimodal embedders, VLM clients, video decoding
-uv sync --all-extras                                   # also Qdrant, ClearML, S3, pycocotools
+uv sync --all-extras                                   # everything (CI does this)
+uv sync --extra mllm --extra video --extra axes        # or only what you need; uv sync removes extras you do not list
 ```
 
-Python ≥ 3.12. `uv sync` removes extras you do not list, so always pass the full set.
+Python ≥ 3.12. A CUDA GPU is recommended for ingestion; benchmarks, analytics and figures run on the CPU.
 
 ## Quick start
 
-Run from this folder. Set `site.artifacts_root` and `site.datasets_root` (or edit `conf/site/public.yaml`).
+Datasets are not included: download them from their official sites (see [Datasets](#datasets)) into `$DATA/<dataset>/`, in the layout described in [`docs/datasets.md`](docs/datasets.md). All outputs go to `$ART`.
 
 ```bash
-S="site=public site.artifacts_root=$ART site.datasets_root=$DATA site.weights.clip_b32=openai/clip-vit-base-patch32"
-python experiments/prepare.py $S adapter=nuscenes                                                    # labels → metadata table
-python experiments/ingest.py  $S source=dataset dataset=nuscenes 'ingest_models=[clip_b32,random]'   # images → embeddings
-python experiments/run.py -m  $S dataset=nuscenes model=clip_b32,random 'task=[easy,medium,hard,medium_null,easy_grouped,zero_shot,dedup]'
-cat $ART/similarity/nuscenes/leaderboard.md                                                         # written when the sweep ends
+export ART=~/scene_search/artifacts DATA=~/scene_search/datasets
+P=(site=public site.artifacts_root=$ART site.datasets_root=$DATA store=npy)
+
+python experiments/prepare.py  "${P[@]}" adapter=bdd100k                                                # labels → shared vocabulary
+python experiments/ingest.py   "${P[@]}" source=dataset dataset=bdd100k 'ingest_models=[clip_b32,siglip2_base,random]'
+python experiments/run.py -m   "${P[@]}" dataset=bdd100k model=clip_b32,siglip2_base,random 'task=[easy_v2,medium_v2,medium_null_v2,hard_v2,zero_shot_v2]'
+python experiments/analyze.py  "${P[@]}" results_root=$ART/similarity/bdd100k composite=frame_v2       # leaderboard, significance, composite
+python experiments/visualize.py "${P[@]}" dataset=bdd100k composite=frame_v2                           # figures in $ART/similarity/bdd100k/figures
+cat $ART/similarity/bdd100k/leaderboard.md
 ```
 
 Every script is a [Hydra](https://hydra.cc) app: override any value with `key=value`, swap a config with `group=option`, print the composed config with `--cfg job`.
@@ -34,29 +40,56 @@ Every script is a [Hydra](https://hydra.cc) app: override any value with `key=va
 | Script | Does |
 |---|---|
 | `experiments/prepare.py` | Dataset labels → `metadata.csv.gz` in the shared vocabulary |
-| `experiments/ingest.py`, `ingest_clips.py` | Frames / clips → one vector collection per model |
-| `experiments/clip_labels.py` | Video ground truth from two captioners' annotations and ego pose |
-| `experiments/run.py` | Runs the selected tasks for one model (or a sweep with `-m`) |
-| `experiments/analyze.py` | Reports, leaderboard and composite over all saved results |
-| `experiments/annotate.py`, `export_annotations.py` | VLM + LLM annotation of images and videos; export for voxel or CSV |
+| `experiments/ingest.py`, `ingest_clips.py` | Frames / clips → one vector collection per model (multi-GPU with `gpu_plan.enabled=true`) |
+| `experiments/run.py` | Runs the selected tasks for one model, or a sweep with `-m` |
+| `experiments/analyze.py` | Reports, leaderboard, pooled significance and composite over all saved results |
+| `experiments/visualize.py` | All figures from saved results (no GPU, no re-encoding) |
+| `experiments/axes.py`, `motion_axes.py` | Semantic-axes, failure and representation analysis; motion probes on video |
+| `experiments/annotate.py`, `export_annotations.py`, `clip_labels.py` | VLM + LLM annotation of images and videos; export; video ground truth from two captioners and ego pose |
 | `experiments/serve.py`, `smoke_backend.py` | Print / run a vLLM server command; smoke-test a backend |
+| `cluster/launch.sh` | Run any script locally, on Kubernetes or on Slurm ([`cluster/README.md`](cluster/README.md)) |
+
+## Configuration
+
+`conf/site/public.yaml` holds paths, weights and defaults. Models download from Hugging Face unless `site.weights.<model>` points to a local copy. DINOv3 models need Meta's checkpoint files (gated download) set in `site.weights`; PE-Core needs Meta's [`perception_models`](https://github.com/facebookresearch/perception_models) repository on `PYTHONPATH`. Some recent embedders need a different `transformers` version than the main environment; [`docs/models.md`](docs/models.md) lists which, and how to build the side environments and container images (`docker/Dockerfile`).
+
+## Datasets
+
+None of the data is redistributed here. Each dataset has its own licence; check it before use.
+
+| Dataset | Source | Licence (summary) |
+|---|---|---|
+| BDD100K | [bdd-data.berkeley.edu](https://bdd-data.berkeley.edu) | BDD100K licence; no redistribution |
+| ACDC | [acdc.vision.ee.ethz.ch](https://acdc.vision.ee.ethz.ch) | Research use only |
+| nuScenes | [nuscenes.org](https://www.nuscenes.org) | CC BY-NC-SA 4.0 |
+| Mapillary Vistas | [mapillary.com/dataset/vistas](https://www.mapillary.com/dataset/vistas) | CC BY-NC-SA 4.0 (research edition) |
+
+## Models
+
+Model weights are downloaded from their publishers and keep their own licences; several (for example jina-embeddings-v5) are non-commercial. [`docs/models.md`](docs/models.md) lists every model with its licence. A few models (GVE, Cosmos-Embed1) load with `trust_remote_code=True`, which runs code from their Hugging Face repositories; results are stored as pickles. Only load models and result files you trust.
+
+## Outputs
+
+| Path | Content |
+|---|---|
+| `$ART/embeddings/<model>__<dataset>__<view>/` | Vectors (`.npy` shards) and ids |
+| `$ART/similarity/<dataset>/` | Per-task results (`*_benchmark/`), `leaderboard.md` / `.csv`, `composite.csv`, `analytics/`, `figures/` |
+| `$ART/axes/<dataset>/` | Axes, failure, structure, CKA and motion tables |
 
 ## Documentation
 
-Start with [`docs/handover.md`](docs/handover.md).
-
 | Page | Content |
 |---|---|
-| [`handover.md`](docs/handover.md) | Project context, current state, known issues, next steps |
-| [`running.md`](docs/running.md) | Every command, outputs, verification checklist, troubleshooting |
 | [`architecture.md`](docs/architecture.md), [`sequence.md`](docs/sequence.md), [`class_diagram.md`](docs/class_diagram.md) | How the code is organised and how it runs |
 | [`datasets.md`](docs/datasets.md) | Adapters, shared vocabulary, views, clips |
 | [`tasks.md`](docs/tasks.md) | Task catalogue and task spec |
-| [`evaluation.md`](docs/evaluation.md) | Every metric, abstention, composite score |
-| [`models.md`](docs/models.md) | Embedders, VLM / LLM backends, detector, serving |
+| [`evaluation.md`](docs/evaluation.md) | Every metric, abstention, sets, composite score |
+| [`models.md`](docs/models.md) | Embedders, VLM / LLM backends, environments, licences |
 | [`annotation.md`](docs/annotation.md) | Prompt sets, schemas, image and video annotation |
+| [`axes.md`](docs/axes.md) | Semantic-axes and failure analysis |
+| [`similarity_artefacts.md`](docs/similarity_artefacts.md) | Embedding-space analyzer outputs |
 | [`extending_benchmark.md`](docs/extending_benchmark.md) | Adding models, datasets, tasks, metrics, backends |
-| [`similarity_artefacts.md`](docs/similarity_artefacts.md), [`clearml_integration.md`](docs/clearml_integration.md), [`research_ideas.md`](docs/research_ideas.md) | Analyzer outputs, tracking, research background |
+| [`cluster/README.md`](cluster/README.md) | Local, Kubernetes and Slurm runs |
 
 ## Tests
 
@@ -67,4 +100,4 @@ uv run --with ruff ruff check --select E9,F63,F7,F82 src experiments tests
 
 ## License
 
-Apache License 2.0. See LICENSE.
+Code: Apache License 2.0, see [LICENSE](LICENSE). Datasets and model weights are not covered by this licence.

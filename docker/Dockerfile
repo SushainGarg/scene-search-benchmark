@@ -10,4 +10,4 @@ RUN uv sync --frozen --no-install-project --all-extras
 COPY . .
 RUN uv sync --frozen --all-extras
 RUN if [ -n "$TRANSFORMERS" ]; then uv pip install "transformers$TRANSFORMERS" "sentence-transformers$ST"; fi
-ENV PATH=/app/.venv/bin:$PATH HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+ENV PATH=/app/.venv/bin:$PATH

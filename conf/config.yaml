@@ -1,10 +1,10 @@
 defaults:
-  - model: dinov3_txt
+  - model: clip_b32
   - site: public
   - dataset: bdd100k
-  - task: [easy, medium, hard, zero_shot]
+  - task: [easy_v2, medium_v2, hard_v2, zero_shot_v2]
   - device: auto
-  - composite: default
+  - composite: frame_v2
   - composite@composite_video: video
   - decomposer: default
   - _self_

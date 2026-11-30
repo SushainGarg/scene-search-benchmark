@@ -1,6 +1,6 @@
 defaults:
   - site: public
-  - composite: default
+  - composite: frame_v2
   - composite@composite_video: video
   - _self_
 

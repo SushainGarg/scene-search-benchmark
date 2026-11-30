@@ -1,6 +1,4 @@
 name: dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd
-collections:
-  camera_frame: DinoV3_embs
 encoders:
   text:
     _target_: factor_pipeline.encoders.dinov3.DinoEncoder
