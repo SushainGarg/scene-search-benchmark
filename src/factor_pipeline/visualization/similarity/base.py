@@ -1,7 +1,6 @@
 """Base class for similarity visualisers."""
 
 from abc import ABC , abstractmethod
-import numpy as np
 from typing import Dict , Any
 
 class SimilarityVisualizer(ABC):

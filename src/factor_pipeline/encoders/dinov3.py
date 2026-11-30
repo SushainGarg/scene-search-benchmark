@@ -5,8 +5,6 @@ adapter into CLIP's text space.
 import torch.nn as nn
 import torch
 import numpy as np
-from PIL import Image
-from torchvision import transforms
 from transformers import AutoModel , AutoImageProcessor
 from .transforms import build_dino_transforms
 from factor_pipeline.encoders.base import BaseEncoder
@@ -61,7 +59,6 @@ class DinoClipImageEncoder(BaseEncoder):
 
 
     def encode_img(self, data) -> np.ndarray:
-        # px = torch.stack([self.tfs(img) for img in data.images]).to(DEVICE)
         """Adapter output for the backbone's pooled image features, normalised."""
         px = self.processor(images=data.images, return_tensors="pt").to(DEVICE)
         with torch.no_grad():

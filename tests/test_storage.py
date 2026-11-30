@@ -4,7 +4,7 @@ Tests for storage backends (Qdrant, base VectorStore).
 
 import pytest
 import numpy as np
-from unittest.mock import MagicMock, patch, call
+from unittest.mock import MagicMock, patch
 import uuid
 
 
@@ -60,13 +60,12 @@ class TestQdrantVectorStore:
         with patch("factor_pipeline.storage.qdrant.QdrantClient") as mock_cls:
             from factor_pipeline.storage.qdrant import QdrantVectorStore
             
-            store = QdrantVectorStore(host="test-host", port=1234)
+            QdrantVectorStore(host="test-host", port=1234)
             
             mock_cls.assert_called_once_with(host="test-host", port=1234)
     
     def test_create_collection_cosine(self, qdrant_store, mock_qdrant_client):
         """create_collection creates collection with cosine distance."""
-        from qdrant_client.models import Distance
         
         qdrant_store.create_collection(
             collection_name="test_collection",

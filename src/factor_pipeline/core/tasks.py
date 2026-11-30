@@ -26,6 +26,9 @@ from factor_pipeline.similarity.analyzers.hubness import HubnessAnalyzer
 from factor_pipeline.similarity.analyzers.sim_mets import SimilarityMetricsAnalyzer
 from factor_pipeline.similarity.analyzers.structure import StructuralInsightsAnalyzer
 from factor_pipeline.similarity.backends.faiss import FaissBackend
+import logging
+
+log = logging.getLogger(__name__)
 
 TASKS = {}
 ANALYZERS = {cls.__name__: cls for cls in (DuplicateAnalyzer, FaissGenericAnalyzer, DuplicateGroupAnalyzer, HubnessAnalyzer, SimilarityMetricsAnalyzer, StructuralInsightsAnalyzer)}
@@ -216,7 +219,7 @@ class ClassificationTask:
         for q in classes:
             by_field[q.meta.get("field") or self.spec["classes"]["field"]].append(q)
         for field in [f for f, qs in by_field.items() if len(qs) < 2]:
-            print(f"[SKIP] zero-shot field '{field}': fewer than two classes in this dataset")
+            log.warning(f"[SKIP] zero-shot field '{field}': fewer than two classes in this dataset")
             del by_field[field]
         predictions, truth = {}, {}
         for field, qs in by_field.items():

@@ -1,3 +1,6 @@
+import logging
+
+log = logging.getLogger(__name__)
 """Original (v1) ingestion stage: encode image batches and upsert them."""
 
 class ImageEmbeddingIngestionStage:
@@ -27,17 +30,17 @@ class ImageEmbeddingIngestionStage:
         
     def run(self):
         """Ingest every batch and report the number of items."""
-        print("Loading first batch from stream")
+        log.info("Loading first batch from stream")
         count=0
         for image_batch in self.loader.iter_batches():
             count += 1
-            print(f"Loaded Image Batch {count}")
-            print("Initiating Batch Embedding")
+            log.info(f"Loaded Image Batch {count}")
+            log.info("Initiating Batch Embedding")
             embeddings = self.encoder.encode_img(data=image_batch)
             ids = [record.id for record in image_batch.records]
-            print(f"Building Payloads for batch {count}")
+            log.info(f"Building Payloads for batch {count}")
             payloads = self._build_payloads(image_batch.records)
-            print(f"Uploading batch {count} to VectorDB with collection name {self.collection_name}")
+            log.info(f"Uploading batch {count} to VectorDB with collection name {self.collection_name}")
             self.store.upsert(
                 collection_name=self.collection_name,
                 ids=ids,

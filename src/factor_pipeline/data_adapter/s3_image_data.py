@@ -7,6 +7,9 @@ from botocore.config import Config
 from PIL import Image
 from factor_pipeline.ingestion.models import ImageBatch
 from .base import ImageSource
+import logging
+
+log = logging.getLogger(__name__)
 
 
 class S3ImageSource(ImageSource):
@@ -39,7 +42,7 @@ class S3ImageSource(ImageSource):
                 images.append(fut.result())
                 records.append(rec)
             except Exception as e:
-                print(f"Skipping {rec.location}: {e}")
+                log.warning(f"Skipping {rec.location}: {e}")
         return ImageBatch(records=records, images=images)
 
     def iter_batches(self):

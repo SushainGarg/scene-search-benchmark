@@ -84,7 +84,6 @@ flowchart LR
 | `visualization/` | Galleries and plots | `similarity/faiss_query_similarity.py`, `faiss_generic_similarity.py`, `visual_registry.py`, `structure_plots.py`, `utils.py` |
 | `tracking/` | ClearML wrapper | `experiment.py` (`ExperimentTracker`), `impl.py` (`log_retrieval`, …) |
 | `profiling.py` | Timers and latency report | `timer`, `timed`, `report`, `fingerprint` |
-| `clustering/`, `factorization/`, `manifolds/` | Abstract bases for factor analysis | Not used by the benchmark ([legacy](#legacy-and-unused-code)) |
 
 Other folders: `conf/` (all configs), `experiments/` (entry points), `scripts/` (`export_public.sh`, `setup_clearml.py`, `migrate_special_queries.py`), `notebooks/`, `tests/`, `docs/`.
 
@@ -255,7 +254,5 @@ Details: [`models.md`](models.md), [`annotation.md`](annotation.md).
 | Code | Status |
 |---|---|
 | `ingestion/pipeline.py` `ImageEmbeddingIngestionPipeline`, `ingestion/staging/` | Superseded by `experiments/ingest.py` (single pass, many models). Kept for its tests |
-| `clustering/`, `factorization/`, `manifolds/` (+ `factorization/factor.py`) | Abstract bases for factor analysis (PCA / UMAP / HDBSCAN); not used by the benchmark |
 | `metrics/retrieval.py` | Four reference implementations that pin ranx in `tests/test_core_eval.py` |
 | `metrics/diversity.py` | Result-list diversity metrics, available but not wired into tasks |
-| `data/npydir_lazyLoader.py`, `data_adapter/npydir_data.py` | Old `.npy` directory reader |

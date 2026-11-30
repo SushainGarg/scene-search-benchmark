@@ -6,9 +6,11 @@ most common confusions, per model and field.
 
 from pathlib import Path
 import pickle as pkl
-from collections import defaultdict
 import numpy as np
 import pandas as pd
+import logging
+
+log = logging.getLogger(__name__)
 
 
 def load_runs(results_dir):
@@ -194,4 +196,4 @@ def main(result_dir, analytics_dir):
     save_class_accuracy_report(runs, analytics_dir / "semantic_class_accuracy.md")
     save_prediction_distribution_report(runs,analytics_dir / "semantic_prediction_distribution.md")
     save_confusion_report(runs,analytics_dir / "semantic_confusions.md")
-    print(f"Generated reports for {len(runs)} runs.")
+    log.info(f"Generated reports for {len(runs)} runs.")

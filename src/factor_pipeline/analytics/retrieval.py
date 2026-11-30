@@ -7,9 +7,32 @@ from collections import defaultdict
 import numpy as np
 import pickle as pkl
 import pandas as pd
-from factor_pipeline.analytics.plots import *
+from factor_pipeline.analytics.plots import (
+    plot_ap_distribution,
+    plot_ap_distribution_by_field,
+    plot_ap_heatmap,
+    plot_ap_per_field,
+    plot_distance_calibration,
+    plot_distance_decay_by_field,
+    plot_distance_distribution_by_field,
+    plot_distance_gap_by_field,
+    plot_distance_spread,
+    plot_distance_spread_by_field,
+    plot_field_metric,
+    plot_map,
+    plot_mean_distance_curve,
+    plot_mrr,
+    plot_overall_metric,
+    plot_relevant_vs_nonrelevant,
+    plot_rr_cdf,
+    plot_rr_histogram,
+    query_disagreement_heatmap,
+)
 import os
 from factor_pipeline.tracking.experiment import track_experiment
+import logging
+
+log = logging.getLogger(__name__)
 
 REPORT_KS = [1, 2, 3 , 4, 5,6 , 7 ,8]
 
@@ -352,4 +375,4 @@ def main(result_dir, analytics_dir, plots=True):
             if run.bias:
                 log_semantic_bias(tracker, run.bias, run.model_name)
         tracker.log_text("summary", f"Generated reports for {len(runs)} runs")
-    print(f"Generated reports for {len(runs)} retrieval runs.")
+    log.info(f"Generated reports for {len(runs)} retrieval runs.")

@@ -454,24 +454,6 @@ def plot_distance_spread_by_field(runs,save_dir):
     plt.savefig(f"{save_dir}/distance_spread_by_field.png")
     plt.close()
     
-# def plot_relevant_nonrelevant_by_field(runs, save_dir):
-#     for field in sorted({f for run in runs for q in run.retrieval for f in q.query_fields}):
-#         rows = []
-#         for run in runs:
-#             for q in run.retrieval:
-#                 if field not in q.query_fields:
-#                     continue
-#                 for d, m in zip(q.full_distances, q.matches):
-#                     rows.append({ "Model": run.model_name, "Type": "Relevant" if m else "NonRelevant", "Distance": d})
-
-#         df = pd.DataFrame(rows)
-#         plt.figure(figsize=(12,6))
-#         sns.boxplot(data=df, x="Model", y="Distance" , hue = "Type")
-#         plt.title(field)
-#         plt.tight_layout()
-#         plt.savefig(f"{save_dir}/{field}_rel_nonRel_dist.png")
-#         plt.close()
-
 def build_query_difficulty_ranking(runs):
     """Queries ranked by mean AP over models (hardest first)."""
     rows = []

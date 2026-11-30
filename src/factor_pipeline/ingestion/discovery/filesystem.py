@@ -3,6 +3,9 @@
 from pathlib import Path
 from factor_pipeline.ingestion.models import DataRecord
 from .base import Discovery
+import logging
+
+log = logging.getLogger(__name__)
 
 
 class LocalIFileSystemDiscoveryV1(Discovery):
@@ -36,7 +39,7 @@ class LocalIFileSystemDiscoveryV1(Discovery):
                 continue
             
             for ext in self.IMAGE_EXTS:
-                print(f"Running Discovery over directory {dat_dir}")
+                log.info(f"Running Discovery over directory {dat_dir}")
                 for img in image_dir.glob(f"*{ext}"):
                     yield DataRecord(
                         id=img.stem,

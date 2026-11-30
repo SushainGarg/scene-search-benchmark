@@ -5,6 +5,9 @@ from itertools import islice
 import math
 
 from factor_pipeline.data.base import DataIterator
+import logging
+
+log = logging.getLogger(__name__)
 
 
 class ImageBatchIterator(DataIterator):
@@ -22,7 +25,7 @@ class ImageBatchIterator(DataIterator):
     def __iter__(self) -> Iterator:
         """Yield record batches until the stream ends."""
         while True:
-            print(f"Creating Batch of size {self.batch_size}")
+            log.debug(f"Creating Batch of size {self.batch_size}")
             batch = list(
                 islice(
                     self.records,

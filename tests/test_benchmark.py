@@ -2,9 +2,6 @@
 Tests for benchmark query generation and templates.
 """
 
-import pytest
-import pandas as pd
-import numpy as np
 
 
 class TestQueryTemplates:

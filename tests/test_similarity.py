@@ -4,7 +4,7 @@ Tests for similarity backends and search functionality.
 
 import pytest
 import numpy as np
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 
 class TestSimilarityBackendBase:

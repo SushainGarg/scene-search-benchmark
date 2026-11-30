@@ -6,9 +6,7 @@ Supports cosine, L2, and dot product distance metrics.
 """
 
 import uuid
-from typing import Any, List, Optional, Tuple
 
-import numpy as np
 from qdrant_client import QdrantClient
 from qdrant_client.models import VectorParams, Distance, PointStruct
 

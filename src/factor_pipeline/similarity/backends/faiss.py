@@ -1,6 +1,6 @@
 """FAISS similarity backend (flat or IVF, cosine or L2) that keeps ids and locations alongside the vectors."""
 
-from typing import Iterator , Union , Optional , Dict
+from typing import Iterator , Union , Dict
 import numpy as np
 import faiss
 from factor_pipeline.similarity.backends.base import SimilarityBackend
@@ -90,10 +90,9 @@ class FaissBackend(SimilarityBackend):
             self.n_samples += vectors.shape[0]
     
     def _update_sample_buffer(self, vectors: np.ndarray, batch: EmbeddingBatch):
-        # self.lab_buffer = np.concatenate((self.lab_buffer, batch[...,-self.label_dim]))
         """Keep the vectors, ids and locations of a batch for neighbourhood analysis."""
-        if hasattr(batch , "dataset_ids") and batch.dataset_ids != None: self.dataset_id_buffer.extend(batch.dataset_ids) 
-        if hasattr(batch , "locations") and batch.locations != None: self.path_buffer.extend(batch.locations) 
+        if getattr(batch, "dataset_ids", None) is not None: self.dataset_id_buffer.extend(batch.dataset_ids) 
+        if getattr(batch, "locations", None) is not None: self.path_buffer.extend(batch.locations) 
         left = self._max_samples - len(self.sample_buffer)
         if left <= 0:
             return

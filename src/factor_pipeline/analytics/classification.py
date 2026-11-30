@@ -4,6 +4,9 @@ from pathlib import Path
 import pickle as pkl
 import pandas as pd
 import numpy as np
+import logging
+
+log = logging.getLogger(__name__)
 
 
 def load_runs(results_dir):
@@ -122,4 +125,4 @@ def main(result_dir, analytics_dir):
     save_model_summary(runs,analytics_dir / "semantic_summary.md")
     save_category_report(runs,analytics_dir / "semantic_categories.md")
     save_confusion_report(runs,analytics_dir / "semantic_confusions.md")
-    print(f"Generated reports for {len(runs)} runs.")
+    log.info(f"Generated reports for {len(runs)} runs.")

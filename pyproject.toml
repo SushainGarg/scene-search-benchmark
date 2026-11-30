@@ -1,11 +1,21 @@
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "factor_pipeline"
 version = "0.1.0"
+description = "Benchmark and analysis suite for text-to-scene retrieval on driving datasets"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Sushain Garg" }]
 requires-python = ">=3.12"
+keywords = ["retrieval", "benchmark", "embeddings", "multimodal", "autonomous-driving", "interpretability", "evaluation"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Intended Audience :: Science/Research",
+]
 dependencies = [
     # Deep learning
     "torch>=2.0",
@@ -30,8 +40,14 @@ dependencies = [
     "tqdm>=4.0",
     "hydra-core>=1.3",
     "ranx>=0.3",
-    "pytest>=9.1.1",
 ]
+
+[project.urls]
+Repository = "https://github.com/SushainGarg/scene-search-benchmark"
+Results = "https://github.com/SushainGarg/scene-search-benchmark/blob/main/docs/results.md"
+
+[dependency-groups]
+dev = ["pytest>=9.1.1", "ruff>=0.8"]
 
 [project.optional-dependencies]
 qdrant = ["qdrant-client>=1.9"]
@@ -48,3 +64,9 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff.lint]
+select = ["F", "E4", "E9", "E71", "E72", "B006", "B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

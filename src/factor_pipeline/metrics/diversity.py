@@ -5,7 +5,7 @@ Metrics for measuring how diverse and representative retrieval results are,
 detecting redundancy, low catalog coverage and positional bias (hubness lives in HubnessAnalyzer).
 """
 
-from typing import Dict, Any, List, Set
+from typing import Dict, Any
 from collections import Counter
 import numpy as np
 
@@ -168,7 +168,6 @@ class SemanticDiversity(Metric):
             return {}
         
         results = {}
-        K = len(metadata)
         
         for attr in attributes:
             values = [m.get(attr) for m in metadata if m.get(attr) is not None]

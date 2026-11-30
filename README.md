@@ -1,14 +1,46 @@
 # Scene Search Benchmark
 
-An evaluation suite for scene search over driving data. Given a description ("rainy night in the city", "a road with no cars"), it measures how well a model finds the matching frames, clips or scenes, whether it can say that nothing matches, and what that costs. It covers CLIP-style embedders, multimodal-LLM embedders, video embedders, VLMs and LLMs under one config-driven protocol, and adds tools to explain the results.
+[![ci](https://github.com/SushainGarg/scene-search-benchmark/actions/workflows/ci.yml/badge.svg)](https://github.com/SushainGarg/scene-search-benchmark/actions/workflows/ci.yml)
+![python](https://img.shields.io/badge/python-3.12%2B-blue)
+[![license](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
 
-- **Datasets:** BDD100K, ACDC, nuScenes, Mapillary Vistas, any image list or folder of videos, all mapped to one shared label vocabulary so numbers compare across datasets.
-- **Tasks:** text → frame and text → clip retrieval at several difficulty levels (single attributes, compositions, counts, rare concepts), null queries (abstention), set retrieval, zero-shot classification, video motion and moment retrieval, caption retrieval, near-duplicate and embedding-space analysis.
-- **Statistics:** ranx metrics, AP normalised by min(R, k), bootstrap CIs, paired Wilcoxon tests with Holm correction pooled across splits, random / oracle / metadata-prior reference rows, model agreement, and a documented composite score with rank-stability checks.
-- **Analysis:** semantic axes of the embedding space (PCA, ICA, NMF, sparse dictionaries, sparse autoencoders, SpLiCE, probes), encoding-vs-alignment failure analysis of text queries, query steering and ablation, CKA between models, motion probes on video.
-- **VLM / LLM tooling:** image and video annotation (captions, structured tags, boxes, events), caption-then-retrieve, LLM query decomposition, vLLM or local serving.
-- **Figures:** one command draws every figure (leaderboards, significance tiers, failure maps, query galleries, axes) from saved results.
-- **Scale:** the same command runs locally, as a Kubernetes job or as a Slurm array.
+**How well can today's embedding models find a driving scene from a text description, and when they fail, why?**
+
+This repository is an evaluation and analysis suite for text-to-scene retrieval on driving data ("a highway at night in the rain", "a junction with at least three pedestrians", "the car turns left"). It benchmarks 20 embedding models (CLIP-style, multimodal-LLM and video embedders) on BDD100K, ACDC and nuScenes under one statistically careful protocol, and then opens the embeddings up to explain the failures.
+
+## Key results
+
+![BDD100K significance tiers](results/figures/bdd100k_tiers.png)
+
+- **Six very different models tie for first place** on BDD100K (DINOv3 dino.txt, Qwen3-VL-Embedding 2B / 8B, Ovis-VL-Embedding, EmbeddingGemma 2, PE-Core G/14), and **scale buys little**: all four SigLIP2 sizes are within 0.01 mAP, and a base-size SigLIP2 reaches 92% of the best mean mAP at 18% of its latency and 9% of its GPU memory.
+- **Composition breaks every model**: 0.62–0.78 mAP on single attributes, 0.15–0.41 on three-attribute queries.
+- **Failures are alignment, not missing information**: probes recover the queried attributes from every model's image embeddings (AUROC 0.94 static, 0.88 counts), yet 33–65% of text queries fail; steering the query towards the image-side concept direction repairs them (+0.14 AP), and ablating a concept direction is concept-specific (−0.17 vs −0.02 AP).
+- **No model retrieves ego-motion**: on nuScenes clips motion queries stay within 0.12 mAP of random for every model, native video embedders included.
+
+Full results, figures and caveats: [`docs/results.md`](docs/results.md).
+
+## What is inside
+
+| Research | Engineering |
+|---|---|
+| Retrieval at several difficulty levels: single attributes, 2- and 3-attribute compositions, object counts, rare concepts, null queries, zero-shot classification, video motion and moment retrieval | One config-driven pipeline (Hydra) from raw dataset labels to leaderboards, for any image or video dataset through adapters and a shared label vocabulary |
+| Statistics done properly: AP normalised by min(R, k), bootstrap CIs, paired Wilcoxon tests with Holm correction pooled across splits, random / oracle / metadata-prior reference rows, prompt ensembling and paraphrase sensitivity, a composite score with rank-stability checks | 20 embedders behind one encoder interface, including models that need three different `transformers` versions (side environments and container images per version) |
+| Semantic axes of the embedding space: PCA, ICA, NMF, dictionary learning, a top-k sparse autoencoder, SpLiCE and probes; encoding-vs-alignment failure analysis with query steering and concept ablation; CKA between models; motion probes on video | Multi-GPU ingestion with a memory-probing planner, a resumable sharded vector store, and one launcher for local, Kubernetes and Slurm runs |
+| VLM / LLM tooling: image and video annotation with two captioners and a structurer, caption-then-retrieve, LLM query decomposition | Figures, galleries and reports from saved results in one command; CI with tests and lint |
+
+```mermaid
+flowchart LR
+    A[Dataset labels<br/>BDD100K, ACDC, nuScenes, ...] -->|prepare.py| B[Shared vocabulary<br/>metadata table]
+    B -->|ingest.py / ingest_clips.py| C[(Vector store<br/>20 models)]
+    B --> D[Query sets + qrels<br/>easy → compositional, nulls, video]
+    C --> E[run.py<br/>retrieval, classification, sets, abstention]
+    D --> E
+    E -->|analyze.py| F[Leaderboards, significance,<br/>composite score]
+    C -->|axes.py / motion_axes.py| G[Semantic axes,<br/>failure analysis]
+    F --> H[visualize.py<br/>figures and galleries]
+    G --> H
+    V[VLM annotation<br/>annotate.py] --> D
+```
 
 ## Install
 
@@ -80,6 +112,7 @@ Model weights are downloaded from their publishers and keep their own licences; 
 
 | Page | Content |
 |---|---|
+| [`results.md`](docs/results.md) | Results of the first full run, figures and caveats |
 | [`architecture.md`](docs/architecture.md), [`sequence.md`](docs/sequence.md), [`class_diagram.md`](docs/class_diagram.md) | How the code is organised and how it runs |
 | [`datasets.md`](docs/datasets.md) | Adapters, shared vocabulary, views, clips |
 | [`tasks.md`](docs/tasks.md) | Task catalogue and task spec |
@@ -108,7 +141,7 @@ The full list, with the code that tests each one, planned methods (geometric gro
 
 ```bash
 uv run pytest tests -q
-uv run --with ruff ruff check --select E9,F63,F7,F82 src experiments tests
+uv run ruff check src experiments tests results
 ```
 
 ## License

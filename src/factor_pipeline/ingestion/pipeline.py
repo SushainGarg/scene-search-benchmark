@@ -11,6 +11,9 @@ from factor_pipeline.data.image_iter import ImageBatchIterator
 from factor_pipeline.encoders.base import BaseEncoder
 from factor_pipeline.storage.base import VectorStore
 from .staging.imageEmbeddingIngestion import ImageEmbeddingIngestionStage
+import logging
+
+log = logging.getLogger(__name__)
 
 
 class ImageEmbeddingIngestionPipeline:
@@ -75,19 +78,19 @@ class ImageEmbeddingIngestionPipeline:
     def _ensure_collection(self) -> None:
         """Ensure the target collection exists, creating if necessary."""
         if not self.store.exists(self.collection_name):
-            print(f"{self.collection_name} not found in {self.store}, creating {self.collection_name}")
+            log.info(f"{self.collection_name} not found in {self.store}, creating {self.collection_name}")
             self.store.create_collection(self.collection_name, self.encoder.embedding_dim)
 
     def _build_loader(self):
         """Build the image loading pipeline."""
-        print("Initiating Records discovery stream")
+        log.info("Initiating Records discovery stream")
         records = self.discovery.discover()
-        print("Initiating Records Batching stream")
+        log.info("Initiating Records Batching stream")
         iterator = ImageBatchIterator(
             records=records,
             batch_size=self.batch_size
         )
-        print("Initiating Records(Images) loading stream")
+        log.info("Initiating Records(Images) loading stream")
         return self.loader_cls(iterator)
     
     def run(self) -> Dict[str, Any]:
@@ -100,18 +103,18 @@ class ImageEmbeddingIngestionPipeline:
         Returns:
             Dict with 'collection_name' and 'vector_count' keys
         """
-        print(f"Checking if Collection {self.collection_name} exists in {self.store}")
+        log.info(f"Checking if Collection {self.collection_name} exists in {self.store}")
         self._ensure_collection()
-        print("Constructing Loader")
+        log.info("Constructing Loader")
         loader = self._build_loader()
-        print("Initiating Staging Sequence for Ingestion")
+        log.info("Initiating Staging Sequence for Ingestion")
         stage = ImageEmbeddingIngestionStage(
             loader=loader,
             encoder=self.encoder,
             store=self.store,
             collection_name=self.collection_name
         )
-        print("Instantiated all Objects, Beginning Ingestion")
+        log.info("Instantiated all Objects, Beginning Ingestion")
         stage.run()
         
         return {

@@ -7,11 +7,15 @@ in its per-model subfolders are merged.
 import json
 from pathlib import Path
 import matplotlib
+import logging
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from factor_pipeline.visualization.results import _heatmap, _order, _size
+
+log = logging.getLogger(__name__)
 
 QUALITY = ["coverage", "coverage_static", "coverage_count", "purity", "r2", "retrieval_preservation", "stability", "active_fraction"]
 
@@ -219,7 +223,7 @@ def axes_figures(save, axes_dir, models=None):
     """Every axes and motion figure available in one axes folder (output under ``axes/<folder name>``)."""
     group = f"axes/{Path(axes_dir).name}"
     if not Path(axes_dir).is_dir():
-        print(f"[SKIP] no axes folder {axes_dir}")
+        log.warning(f"[SKIP] no axes folder {axes_dir}")
         return
     pick = lambda df: df[df.model.isin(models)] if df is not None and models and "model" in df else df
     methods, attrs, q, ab, s = (pick(table(axes_dir, n)) for n in ("methods", "attributes", "queries", "ablation", "structure"))
@@ -237,4 +241,4 @@ def axes_figures(save, axes_dir, models=None):
             try:
                 step()
             except Exception as e:
-                print(f"[FAIL] axes/{name} on {axes_dir}: {e!r}")
+                log.error(f"[FAIL] axes/{name} on {axes_dir}: {e!r}")

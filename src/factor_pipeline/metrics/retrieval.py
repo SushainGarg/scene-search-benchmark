@@ -4,7 +4,7 @@ Retrieval metrics for evaluating search/ranking quality.
 Reference implementations used to pin ranx in tests; benchmark runs use ranx.
 """
 
-from typing import List, Dict, Any
+from typing import Dict, Any
 import numpy as np
 
 from .base import Metric

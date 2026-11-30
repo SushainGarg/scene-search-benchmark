@@ -5,7 +5,7 @@ Tests for ingestion pipeline components.
 import pytest
 import numpy as np
 from pathlib import Path
-from unittest.mock import MagicMock, patch, PropertyMock
+from unittest.mock import MagicMock, patch
 
 
 class TestDataRecord:
@@ -57,7 +57,6 @@ class TestDiscoveryBase:
     def test_discovery_has_discover_method(self):
         """Discovery defines abstract discover method."""
         from factor_pipeline.ingestion.discovery.base import Discovery
-        import inspect
         
         assert hasattr(Discovery, "discover")
         assert getattr(Discovery.discover, "__isabstractmethod__", False)

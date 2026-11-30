@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this benchmark or its results, please cite it as below."
+title: "Scene Search Benchmark: evaluating and explaining text-to-scene retrieval on driving data"
+authors:
+  - family-names: Garg
+    given-names: Sushain
+repository-code: "https://github.com/SushainGarg/scene-search-benchmark"
+license: Apache-2.0
+version: 0.1.0
+date-released: 2026-12-01
+keywords:
+  - retrieval
+  - benchmark
+  - multimodal embeddings
+  - autonomous driving
+  - interpretability

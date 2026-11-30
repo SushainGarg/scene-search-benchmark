@@ -5,11 +5,14 @@ Metrics for measuring how well models classify images into semantic
 categories (weather, environment, lighting, etc.).
 """
 
-from typing import List, Dict, Any, Optional
+from typing import Dict, Any
 from collections import Counter
 import numpy as np
 
 from .base import Metric
+import logging
+
+log = logging.getLogger(__name__)
 
 
 class Accuracy(Metric):
@@ -360,7 +363,6 @@ class PredictionDistribution(Metric):
             p = true_dist.get(label, 0)
             q = pred_dist.get(label) or  1e-8  # Avoid log(0)
             if p > 0:
-                print(f"p: {p} , q: {q}")
                 kl_divergence += p * np.log(p / q)
         
         return {

@@ -66,19 +66,6 @@ class VisualContext:
         if query_data is None:
                 return None
         
-        # results = []
-        
-
-        # for i in range(len(query_data["distances"])):
-        #     results.append({
-        #         "query_idx": i,
-        #         "query_embedding": query_data["query_embeddings"][i],
-        #         "query_data": query_data["query_inputs"][i],
-        #         "distances": query_data["distances"][i],
-        #         "indexes": query_data["indexes"][i],
-        #         "images": query_data["images"][i],
-        #     })
-
         return query_data
 
 

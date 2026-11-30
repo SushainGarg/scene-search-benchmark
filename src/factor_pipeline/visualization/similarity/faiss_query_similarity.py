@@ -4,6 +4,9 @@ from pathlib import Path
 from factor_pipeline.visualization.similarity.base import SimilarityVisualizer
 from factor_pipeline.visualization.similarity.visual_registry import VisualContext
 from .visual_registry import query_registry
+import logging
+
+log = logging.getLogger(__name__)
 
 class FaissQuerySimilarityVisualiser(SimilarityVisualizer):
     """_summary_
@@ -27,9 +30,9 @@ class FaissQuerySimilarityVisualiser(SimilarityVisualizer):
                 task_path = self.save_path / task.name.lower().replace(" ", "_")
                 task_path.mkdir(parents=True, exist_ok=True)
                 
-                print(f"Running Task: {task.name}")
+                log.info(f"Running Task: {task.name}")
                 task.func(self.ctx, task_path)
             
             else:
                 missing = [r for r in task.requirements if self.ctx.get(r) is None]
-                print(f"[SKIP] {task.name}: missing {missing}")
+                log.warning(f"[SKIP] {task.name}: missing {missing}")

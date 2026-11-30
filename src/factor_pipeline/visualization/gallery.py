@@ -2,7 +2,6 @@
 results framed green and the rest red. Clips are shown by their middle frame.
 """
 
-from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt

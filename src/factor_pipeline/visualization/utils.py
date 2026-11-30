@@ -7,10 +7,12 @@ import matplotlib.pyplot as plt
 import networkx as nx
 from pathlib import Path
 from tqdm import tqdm
-from PIL import Image
 import os
 from factor_pipeline.core.loaders import load
 from factor_pipeline.core.types import SensorRef
+import logging
+
+log = logging.getLogger(__name__)
 
 def plot_metric_extremes(
     ctx,
@@ -25,8 +27,8 @@ def plot_metric_extremes(
     bottom_k = sorted_idx[:k]
     top_k = sorted_idx[-k:]
     
-    print(f"[{metric_name}] Top-K indices:", top_k)
-    print(f"[{metric_name}] Bottom-K indices:", bottom_k)
+    log.info(f"[{metric_name}] Top-K indices: {top_k}")
+    log.info(f"[{metric_name}] Bottom-K indices: {bottom_k}")
     
     def save_grid(inds, tag):
         fig, axes = plt.subplots(1, len(inds), figsize=(len(inds)*3, 3))
@@ -109,11 +111,10 @@ def sort_ind_pairs(artefacts):
     dup_nodes = dups.get("duplicate_indices")
     dup_samples = np.asarray(dups.get("duplicate_samples"), dtype=object)
     if len(dup_nodes) == 0:
-        print("No duplicate-suspect nodes found.")
+        log.info("No duplicate-suspect nodes found.")
         return
     node_set = list(dup_nodes)
     G = nx.Graph()        
-    print(dists.shape)
     match_indxs: set = set()
     path_match: dict = {}
     for i, k in tqdm(enumerate(node_set), desc="processing graph node",
@@ -124,7 +125,7 @@ def sort_ind_pairs(artefacts):
                 continue
             w = 1 if dists[k, rank] == 0 else 1 + dists[k, rank]
             pth = dup_samples[i, rank]
-            print(f"dists for ({k} , {j}) similarity rank: \
+            log.debug(f"dists for ({k} , {j}) similarity rank: \
                 {rank} = {dists[k, rank]}\
                     edge_weight: {w} img_path: {pth}")
             G.add_edge(k, j, rank=rank, weight=2*w)
@@ -155,7 +156,7 @@ def plot_knn_graph( G, save_path, node_set):
     out_file = os.path.join(save_path, "duplicate_knn_graph.png")
     fig.savefig(out_file, dpi=800, bbox_inches="tight")
     plt.close(fig)
-    print(f"Saved graph to {out_file}")
+    log.info(f"Saved graph to {out_file}")
     
 def plot_similar_imgs(ctx, img_paths: dict, save_path):
     """Grid of images that are close to each other."""
@@ -176,7 +177,7 @@ def plot_similar_imgs(ctx, img_paths: dict, save_path):
         save_pth = os.path.join(save_path, f"comparison_{idx}.png")
         plt.savefig(save_pth, bbox_inches='tight')
         plt.close(fig)
-        print(f"Saved {len(img_paths)} plots to '{save_path}")
+        log.info(f"Saved {len(img_paths)} plots to '{save_path}")
 
 
         #    query["query_data"],

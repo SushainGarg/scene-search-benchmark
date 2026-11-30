@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 import matplotlib
 import matplotlib.ticker
+import logging
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -17,6 +19,8 @@ from factor_pipeline.analytics import composite, leaderboard
 from factor_pipeline.analytics.leaderboard import K, _answerable, _holm, _x
 from factor_pipeline.analytics.retrieval import generate_plots, load_runs
 from factor_pipeline.metrics.aggregation import StatisticalSignificance
+
+log = logging.getLogger(__name__)
 
 REFS = ("Random (expected)", "Oracle (ceiling)", "Metadata prior (shortcut)")
 
@@ -552,7 +556,7 @@ def benchmark_figures(save, results_root, groups, cfg, composite_cfg=None, model
     """Every requested benchmark figure group for one results folder."""
     data = load(results_root, models, benchmarks)
     if not data:
-        print(f"[SKIP] no *_benchmark results under {results_root}")
+        log.warning(f"[SKIP] no *_benchmark results under {results_root}")
         return data
     lb = _lb(results_root, models)
     pool = [b for b in ((composite_cfg or {}).get("pool") or data) if b in data]
@@ -576,5 +580,5 @@ def benchmark_figures(save, results_root, groups, cfg, composite_cfg=None, model
             try:
                 step()
             except Exception as e:
-                print(f"[FAIL] {name} on {results_root}: {e!r}")
+                log.error(f"[FAIL] {name} on {results_root}: {e!r}")
     return data

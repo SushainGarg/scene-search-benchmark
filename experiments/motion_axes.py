@@ -5,7 +5,6 @@ frame, scored against pose-derived kinematics. Writes ``clip_kinematics.csv`` an
 
 from pathlib import Path
 import hydra
-import numpy as np
 import pandas as pd
 import torch
 from hydra.utils import instantiate

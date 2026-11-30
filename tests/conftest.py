@@ -7,8 +7,6 @@ import numpy as np
 import tempfile
 from pathlib import Path
 from unittest.mock import MagicMock, patch
-from dataclasses import dataclass
-from typing import List, Any
 
 
 # =============================================================================
@@ -50,21 +48,6 @@ def clustered_embeddings():
         
         return np.vstack(embeddings), np.array(labels)
     return _generate
-
-
-@pytest.fixture
-def sample_factor():
-    """Create a sample Factor object for testing."""
-    from factor_pipeline.factorization.factor import Factor
-    
-    return Factor(
-        id=0,
-        method="pca",
-        direction=np.random.randn(768).astype(np.float32),
-        activations=np.random.randn(100).astype(np.float32),
-        stats={"variance_explained": 0.15},
-        metadata={"component_index": 0}
-    )
 
 
 # =============================================================================
