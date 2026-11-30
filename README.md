@@ -89,7 +89,20 @@ Model weights are downloaded from their publishers and keep their own licences; 
 | [`axes.md`](docs/axes.md) | Semantic-axes and failure analysis |
 | [`similarity_artefacts.md`](docs/similarity_artefacts.md) | Embedding-space analyzer outputs |
 | [`extending_benchmark.md`](docs/extending_benchmark.md) | Adding models, datasets, tasks, metrics, backends |
+| [`future_work.md`](docs/future_work.md) | Open hypotheses, planned methods and research tracks |
 | [`cluster/README.md`](cluster/README.md) | Local, Kubernetes and Slurm runs |
+
+## Future work
+
+The benchmark was built to test a set of hypotheses about what driving-scene embeddings encode and why text retrieval fails. A few of them:
+
+- Static appearance (weather, lighting, scene type) lives on compact, nameable axes of the embedding; counts and spatial relations do not.
+- Retrieval failures split into *encoding* failures (the attribute is not in the image vector) and *alignment* failures (it is, but the text query misses it), and targeted ablation and query steering confirm which is which.
+- Image embeddings lack an ego-motion axis that video embedders have.
+- Counting stays unsolved by every single-vector model, and model scale gives diminishing returns on static attributes.
+- Retrieval can learn to say "nothing matches", and disagreement between models signals unanswerable queries.
+
+The full list, with the code that tests each one, planned methods (geometric ground truth, rerankers, multi-vector indexes, compression, LiDAR) and research tracks, is in [`docs/future_work.md`](docs/future_work.md).
 
 ## Tests
 
