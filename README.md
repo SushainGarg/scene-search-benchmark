@@ -10,15 +10,32 @@ This repository is an evaluation and analysis suite for text-to-scene retrieval 
 
 ## Key results
 
-![BDD100K significance tiers](results/figures/bdd100k_tiers.png)
+### What this adds
 
-- **Six very different models tie for first place** on BDD100K (DINOv3 dino.txt, Qwen3-VL-Embedding 2B / 8B, Ovis-VL-Embedding, EmbeddingGemma 2, PE-Core G/14), and **scale buys little**: all four SigLIP2 sizes are within 0.01 mAP, and a base-size SigLIP2 reaches 92% of the best mean mAP at 18% of its latency and 9% of its GPU memory.
-- **Negation retrieves the opposite**: "a road with no cars" ranks frames *below chance* (AUROC 0.47) in every model family, although the embeddings encode the absence of cars (probe AUROC 0.88). Compositional queries, by contrast, are ranked well; their low AP comes from rare positives, not misalignment.
-- **Failures are alignment, not missing information**: probes recover the queried attributes from every model's image embeddings (AUROC 0.94 static, 0.88 counts), yet 33–65% of text queries fail; steering the query towards the image-side concept direction repairs them (+0.14 AP), and ablating a concept direction is concept-specific (−0.17 vs −0.02 AP).
-- **Ego-motion is encoded but not retrievable**: text queries for turning or braking stay near random on nuScenes clips, yet linear probes recover stopping and turning from the same embeddings (AUROC 0.97 / 0.94). Which *way* the car turns is barely encoded by any model.
-- **Representations converge**: models cluster by family and backbone (CKA up to 0.97), the ones closer to the rest retrieve better, and every model encodes *which dataset* a frame comes from almost perfectly.
+![Motion probes](results/figures/motion_probes.png)
 
-Every quantitative claim is backed by a test with an effect size, a bootstrap CI and a Holm-corrected p-value ([`statistical_tests.csv`](results/tables/statistical_tests.csv)). Full results, 18 figures and caveats: [`docs/results.md`](docs/results.md).
+1. **Driving video embeddings encode ego-motion, but text cannot reach it, and turn direction is barely encoded at all.** On nuScenes clips, linear probes recover stopping and turning from native video embeddings (AUROC 0.97 / 0.94) and speed (R² up to 0.80), while text queries for the same motions stay within 0.12 mAP of random for every model. Which *way* the car turns is the exception: left vs right is only 0.11 AUROC above chance and signed yaw R² ≤ 0.05, against 0.73 for the size of the turn. Labels come from ego pose, so they are exact.
+2. **Negation is unsolved even by current LLM-based embedders.** "A road with no cars" ranks frames *below chance* for contrastive models (AUROC 0.45) and only *at chance* for multimodal-LLM embedders built on Qwen-VL, Ovis and Gemma (0.50), although every model's image embeddings encode the absence (probe AUROC 0.83–0.93). Negation is the worst-aligned query type in the benchmark (alignment gap 0.20 AUROC larger than for positive counts, p = 0.001).
+3. **Low AP on compositional queries is a base-rate effect, not misalignment.** From one to three combined attributes, AP falls from 0.48 to 0.24, but text AUROC *rises* (0.69 → 0.89) and a perfectly aligned oracle direction loses as much AP (0.58 → 0.26). Benchmarks that report AP on conjunctions measure rarity as much as understanding. (These are attribute conjunctions such as weather + scene + lighting, not object–attribute binding.)
+4. **A probe-versus-text diagnosis of 18 current embedders.** Retrieval failures are alignment failures (33–65% of text queries) rather than missing information, and models with more of them rank lower (ρ = −0.64). A perfectly aligned query would add 0.02–0.15 AP per model; steering the text query towards the image-side direction (strength chosen on training frames) adds 0.07–0.16, and misalignment is visible from geometry alone (text–probe cosine vs AUROC, ρ = 0.59).
+
+### Benchmark results
+
+- **Six very different models tie for first place** on BDD100K: DINOv3 dino.txt, Qwen3-VL-Embedding 2B / 8B, Ovis-VL-Embedding 2B, EmbeddingGemma 2 and PE-Core G/14 (pooled mAP 0.47–0.52, not significantly different). Over 2,000 bootstrap resamples of the 187 queries only the top two ranks are stable (DINOv3 dino.txt first in 76%).
+- **Scale buys little**: SigLIP2 giant vs base +0.008 AP (p = 0.79), Qwen3-VL-Embedding 8B vs 2B +0.037 (p = 0.25), GVE 7B significantly *worse* than GVE 3B. A base-size SigLIP2 reaches 92% of the best mean mAP at 18% of its latency and 9% of its GPU memory.
+- **Rankings transfer across datasets**: BDD100K and ACDC rank the models alike (Spearman ρ = 0.79, 95% CI 0.49–0.90).
+
+### Consistent with prior work
+
+These results reproduce known effects in the driving domain; they are sanity checks of the benchmark rather than new claims.
+
+- Every model identifies *which dataset* a frame comes from (probe balanced accuracy 0.99–1.00), and frames cluster by dataset far more than by lighting, as in Torralba & Efros, *Unbiased Look at Dataset Bias* (CVPR 2011) and Liu & He, *A Decade's Battle on Dataset Bias: Are We There Yet?* (2024).
+- Models cluster by family and backbone, models closer to the rest retrieve better (ρ = 0.61), and similar representations retrieve the same frames (Mantel ρ = 0.65), in line with Kornblith et al., *Similarity of Neural Network Representations Revisited* (ICML 2019) and Huh et al., *The Platonic Representation Hypothesis* (ICML 2024).
+- Linear probes beat zero-shot text queries, the wording of a query changes AP by 0.30 between phrasings, and prompt ensembling helps (+0.046 AP), as in Radford et al., *Learning Transferable Visual Models From Natural Language Supervision* (CLIP, ICML 2021) and Liang et al., *Mind the Gap* (NeurIPS 2022).
+- Contrastive models fail negation and left/right relations, as in Yuksekgonul et al., *When and Why Vision-Language Models Behave Like Bags-of-Words* (ICLR 2023), Alhamoud et al., *Vision-Language Models Do Not Understand Negation* (CVPR 2025) and Kamath et al., *What's "Up" with Vision-Language Models?* (EMNLP 2023).
+- Leaderboard positions near the top are not statistically separable, as argued in Dehghani et al., *The Benchmark Lottery* (2021).
+
+Every quantitative claim is tested with an effect size, a bootstrap CI and a Holm-corrected p-value ([`statistical_tests.csv`](results/tables/statistical_tests.csv)). Full results, 18 figures and caveats: [`docs/results.md`](docs/results.md).
 
 ## What is inside
 
