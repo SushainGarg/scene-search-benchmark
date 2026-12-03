@@ -13,6 +13,7 @@ import pandas as pd
 from scipy.cluster.hierarchy import leaves_list, linkage
 
 HERE = Path(__file__).resolve().parent
+RNG_JITTER = np.random.default_rng(0)
 TABLES, FIGURES = HERE / "tables", HERE / "figures"
 NAMES = {
     "dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd": "DINOv3 dino.txt (L/16)",
@@ -250,8 +251,193 @@ def motion():
     save(fig, "motion_probes")
 
 
+def headroom():
+    """Per model: text-query AP, AP of a perfectly aligned query direction, and AP after steering."""
+    q = pd.read_csv(TABLES / "axes_queries.csv")
+    q = q[q.model != "random"]
+    t = pd.read_csv(TABLES / "bdd100k_tiers.csv", index_col=0).pooled_mAP
+    h = q.groupby("model")[["ap_text", "ap_direction", "ap_steered"]].mean().join(t).sort_values("pooled_mAP")
+    y = np.arange(len(h))
+    fig, ax = plt.subplots(figsize=(7.5, 0.3 * len(h) + 1.4))
+    ax.hlines(y, h.ap_text, h.ap_steered, color="#cccccc", lw=2, zorder=1)
+    ax.scatter(h.ap_text, y, color="#264653", label="text query", zorder=3)
+    ax.scatter(h.ap_direction, y, color="#e9c46a", marker="D", label="concept direction only (oracle)", zorder=3)
+    ax.scatter(h.ap_steered, y, color="#e76f51", label="text query steered towards the direction", zorder=3)
+    ax.set_yticks(y, [name(m) for m in h.index])
+    ax.set_xlabel("mean AP over 108 attribute queries (held-out frames)")
+    ax.legend(frameon=False, fontsize=7, loc="lower right")
+    ax.set_title("Alignment headroom: what the text query leaves on the table", loc="left")
+    save(fig, "alignment_headroom")
+
+
+def composition():
+    """Why compositional queries score low: AUROC and AP by query type, and text-probe cosine vs AUROC."""
+    q = pd.read_csv(TABLES / "axes_queries.csv")
+    q = q[q.model != "random"]
+    kind = np.select([q.kind == "absence", q.task == "hard_v2", q.n_fields == 1, q.n_fields == 2], ["counts: absence\n('no cars')", "counts: presence\n/ at least 3", "1 attribute", "2 attributes"], "3 attributes")
+    q = q.assign(qtype=kind)
+    order = ["1 attribute", "2 attributes", "3 attributes", "counts: presence\n/ at least 3", "counts: absence\n('no cars')"]
+    g = q.groupby("qtype")[["auroc_probe", "auroc_text", "ap_direction", "ap_text", "base_rate"]].mean().reindex(order)
+    fig, axes = plt.subplots(1, 3, figsize=(15, 3.8), gridspec_kw={"width_ratios": [1.2, 1.2, 1]})
+    x = np.arange(len(order))
+    for ax, (a, b, ylabel) in zip(axes[:2], [("auroc_probe", "auroc_text", "AUROC"), ("ap_direction", "ap_text", "AP")]):
+        ax.bar(x - 0.2, g[a], 0.4, color="#e9c46a", label="probe / concept direction")
+        ax.bar(x + 0.2, g[b], 0.4, color="#264653", label="text query")
+        ax.set_xticks(x, order, fontsize=7)
+        ax.set_ylabel(ylabel)
+    axes[0].set_ylim(0.3, 1)
+    axes[0].axhline(0.5, color="k", lw=0.6, ls=":")
+    axes[0].text(len(order) - 0.5, 0.505, "chance", fontsize=6, ha="right", va="bottom")
+    axes[0].legend(frameon=False, fontsize=7, loc="upper right")
+    axes[0].set_title("Ranking quality: conjunctions are not the problem", loc="left")
+    for i, br in enumerate(g.base_rate):
+        axes[1].text(i, 0.01, f"base rate\n{br:.1%}", ha="center", fontsize=6, color="w")
+    axes[1].set_title("Precision falls for rare conjunctions, oracle too", loc="left")
+    colours = {"ok": "#2a9d8f", "alignment": "#e76f51", "encoding": "#264653"}
+    for f, d in q.groupby("failure"):
+        axes[2].scatter(d.cos_probe, d.auroc_text, s=4, alpha=0.5, color=colours.get(f, "grey"), label=f)
+    axes[2].set_xlabel("cosine(text query, probe direction)")
+    axes[2].set_ylabel("text-query AUROC")
+    axes[2].legend(frameon=False, fontsize=7, markerscale=3)
+    axes[2].set_title("Misalignment is visible geometrically", loc="left")
+    save(fig, "alignment_composition")
+
+
+def concept_gap():
+    """Probe AUROC minus text AUROC per single-attribute concept and model."""
+    q = pd.read_csv(TABLES / "axes_queries.csv")
+    q = q[(q.model != "random") & (q.n_fields == 1)]
+    t = pd.read_csv(TABLES / "bdd100k_tiers.csv", index_col=0).pooled_mAP
+    g = q.assign(gap=q.auroc_probe - q.auroc_text).pivot_table(index="query_id", columns="model", values="gap")
+    g = g.loc[g.mean(axis=1).sort_values().index, [m for m in t.index if m in g.columns]]
+    label = lambda c: c.replace(":at_least", " ≥ 3").replace(":presence", " present").replace(":absence", " absent (negation)").replace("n_", "")
+    fig, ax = plt.subplots(figsize=(10.5, 0.24 * len(g) + 2.4))
+    im = ax.imshow(g.to_numpy(), cmap="magma_r", vmin=0, vmax=0.6, aspect="auto")
+    ax.set_yticks(range(len(g)), [label(c) for c in g.index], fontsize=7)
+    ax.set_xticks(range(g.shape[1]), [name(m) for m in g.columns], rotation=60, ha="right", fontsize=7)
+    fig.colorbar(im, ax=ax, label="probe AUROC - text AUROC", fraction=0.03)
+    ax.set_title("Alignment gap per concept (rows: best aligned at top; columns: models by pooled mAP)", loc="left")
+    save(fig, "concept_alignment_gap")
+
+
+def base_rate():
+    """mAP and Lift@8 for rare, medium and common concepts on the pooled BDD100K splits."""
+    b = pd.read_csv(TABLES / "bdd100k_buckets.csv")
+    b = b[b.benchmark.isin(["easy_v2", "medium_v2", "compose3_v2", "hard_v2", "special"]) & (b.model != "random")]
+    w = b.assign(wm=b.mAP * b.n_queries, wl=np.log10(b["Lift@8"].clip(lower=0.1)) * b.n_queries).groupby(["model", "bucket"])[["wm", "wl", "n_queries"]].sum()
+    w = w.assign(mAP=w.wm / w.n_queries, lift=10 ** (w.wl / w.n_queries)).reset_index()
+    order = ["rare", "medium", "common"]
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
+    for ax, col, ylabel in zip(axes, ["mAP", "lift"], ["mAP", "Lift@8 over random (geometric mean)"]):
+        data = [w[w.bucket == k][col].to_numpy() for k in order]
+        ax.boxplot(data, widths=0.5, medianprops={"color": "#e76f51"})
+        for i, d in enumerate(data, 1):
+            ax.scatter(np.full(len(d), i) + RNG_JITTER.uniform(-0.12, 0.12, len(d)), d, s=8, color="#264653", alpha=0.6, zorder=3)
+        ax.set_xticks([1, 2, 3], ["rare (< 1%)", "medium (1-10%)", "common (> 10%)"])
+        ax.set_ylabel(ylabel)
+    axes[1].set_yscale("log")
+    axes[0].set_title("Rare concepts are hardest in absolute terms...", loc="left")
+    axes[1].set_title("...but beat random by the widest margin", loc="left")
+    save(fig, "base_rate")
+
+
+def consistency():
+    """Rankings across datasets, and native video vs mean of frames per model."""
+    bdd = pd.read_csv(TABLES / "bdd100k_tiers.csv", index_col=0).pooled_mAP
+    acdc = pd.read_csv(TABLES / "acdc_tiers.csv", index_col=0).pooled_mAP.reindex(bdd.index)
+    mo = pd.read_csv(TABLES / "motion_probes.csv")
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+    real = bdd.index != "random"
+    axes[0].scatter(bdd[real], acdc[real], s=20, color="#264653")
+    for m in bdd.index[real]:
+        axes[0].annotate(name(m), (bdd[m], acdc[m]), fontsize=6, xytext=(3, 2), textcoords="offset points")
+    rho = pd.Series(bdd[real]).corr(acdc[real], method="spearman")
+    axes[0].set_xlabel("BDD100K pooled mAP")
+    axes[0].set_ylabel("ACDC pooled mAP")
+    axes[0].set_title(f"Rankings transfer across datasets (Spearman rho = {rho:.2f}, 19 models)", loc="left")
+    turn = mo[(mo.target == "turning_vs_straight") & (mo.model != "random")]
+    native = turn[(turn.features == "clip") & turn.native_video.astype(bool)].set_index("model").value
+    frames = turn[turn.features == "frames_mean"].set_index("model").value
+    k = native.index.intersection(frames.index)
+    for m in k:
+        axes[1].plot([0, 1], [frames[m], native[m]], marker="o", color="#e76f51" if native[m] > frames[m] else "#264653")
+        axes[1].text(1.03, native[m], name(m), fontsize=7, va="center")
+    axes[1].set_xticks([0, 1], ["mean of frame\nembeddings", "native video\nembedding"])
+    axes[1].set_xlim(-0.2, 1.6)
+    axes[1].set_ylabel("turning vs straight: probe AUROC")
+    axes[1].set_title(f"Native video helps in {(native[k] > frames[k]).sum()} of {len(k)} models", loc="left")
+    save(fig, "consistency")
+
+
+def rank_uncertainty(n_boot=2000):
+    """Bootstrap the 187 pooled queries and record every model's rank in each resample."""
+    ap = pd.read_csv(TABLES / "bdd100k_per_query_ap.csv")
+    m = ap[ap.split != "easy_v2_paraphrase"].pivot_table(index=["split", "query_id"], columns="model", values="ap").dropna(axis=1)
+    rng = np.random.default_rng(0)
+    x = m.to_numpy()
+    ranks = np.array([(-x[rng.integers(0, len(x), len(x))].mean(axis=0)).argsort().argsort() + 1 for _ in range(n_boot)])
+    r = pd.DataFrame(ranks, columns=m.columns)
+    summary = pd.DataFrame({"median": r.median(), "lo": r.quantile(0.025), "hi": r.quantile(0.975), "p_first": (r == 1).mean(), "p_top3": (r <= 3).mean()}).sort_values("median")
+    summary.round(4).to_csv(TABLES / "bdd100k_rank_bootstrap.csv")
+    y = np.arange(len(summary))[::-1]
+    fig, ax = plt.subplots(figsize=(7.5, 0.3 * len(summary) + 1.3))
+    ax.hlines(y, summary.lo, summary.hi, color="#577590", lw=2)
+    ax.scatter(summary["median"], y, color="#e76f51", zorder=3)
+    for yy, (mdl, row) in zip(y, summary.iterrows()):
+        if row.p_first >= 0.01:
+            ax.text(summary.hi.max() + 0.6, yy, f"P(first) = {row.p_first:.0%}", fontsize=6.5, va="center")
+    ax.set_yticks(y, [name(mm) for mm in summary.index])
+    ax.set_xlabel(f"rank by pooled mAP (median and 95% interval over {n_boot} bootstrap resamples of {len(x)} queries)")
+    ax.set_xlim(0.5, summary.hi.max() + 4.5)
+    ax.invert_xaxis()
+    ax.set_title("How certain is each model's rank?", loc="left")
+    save(fig, "rank_uncertainty")
+
+
+def agreement_vs_cka():
+    """Representation similarity (CKA) against retrieval agreement (top-8 Jaccard) for every model pair."""
+    c = pd.read_csv(TABLES / "axes_cka.csv")
+    a = pd.read_csv(TABLES / "bdd100k_agreement.csv")
+    key = lambda df: [tuple(sorted(p)) for p in zip(df.a, df.b)]
+    j = c.assign(k=key(c)).merge(a.assign(k=key(a))[["k", "jaccard_top8"]], on="k")
+    j = j[(j.a != "random") & (j.b != "random")]
+    family = lambda m: next((f for f in ("siglip2", "qwen3-vl", "gve", "pe-core", "metaclip") if m.lower().startswith(f)), m)
+    same = j.apply(lambda r: family(r.a) == family(r.b), axis=1)
+    fig, ax = plt.subplots(figsize=(6, 4.2))
+    ax.scatter(j.cka[~same], j.jaccard_top8[~same], s=14, color="#8d99ae", label="different family")
+    ax.scatter(j.cka[same], j.jaccard_top8[same], s=22, color="#e76f51", label="same family")
+    for _, r in j[same & (j.jaccard_top8 >= 0.13)].iterrows():
+        ax.annotate(f"{name(r.a)} / {name(r.b)}", (r.cka, r.jaccard_top8), fontsize=5.5, xytext=(3, 2), textcoords="offset points")
+    rho = j.cka.corr(j.jaccard_top8, method="spearman")
+    ax.set_xlabel("linear CKA (representation similarity)")
+    ax.set_ylabel("top-8 overlap of retrieved frames (Jaccard)")
+    ax.legend(frameon=False, fontsize=7, loc="upper left")
+    ax.set_title(f"Similar representations retrieve similar frames (rho = {rho:.2f}, {len(j)} pairs)", loc="left")
+    save(fig, "agreement_vs_cka")
+
+
+def paraphrase():
+    """Per concept: AP of each wording, of the best and worst wording, and of the three-wording average."""
+    ap = pd.read_csv(TABLES / "bdd100k_per_query_ap.csv")
+    ap = ap[ap.model != "random"]
+    para = ap[ap.split == "easy_v2_paraphrase"]
+    ens = ap[ap.split == "easy_v2"].drop(columns="concept").rename(columns={"query_id": "concept"})
+    per = para.groupby(["concept", "model"]).ap.agg(["min", "mean", "max"]).join(ens.set_index(["concept", "model"]).ap.rename("ensemble"))
+    c = per.groupby("concept").mean().sort_values("mean")
+    y = np.arange(len(c))
+    fig, ax = plt.subplots(figsize=(7.5, 0.32 * len(c) + 1.3))
+    ax.hlines(y, c["min"], c["max"], color="#cccccc", lw=6, label="worst to best single wording")
+    ax.scatter(c["mean"], y, color="#264653", zorder=3, label="mean single wording")
+    ax.scatter(c.ensemble, y, color="#e76f51", marker="D", zorder=3, label="average of the three wordings (ensemble)")
+    ax.set_yticks(y, c.index)
+    ax.set_xlabel(f"AP (mean over {per.index.get_level_values('model').nunique()} models)")
+    ax.legend(frameon=False, fontsize=7, loc="lower right")
+    ax.set_title("Prompt wording: how much the phrasing of one concept changes AP", loc="left")
+    save(fig, "paraphrase")
+
+
 if __name__ == "__main__":
-    for draw in (tiers, splits, cost, failures, decompositions, video, cka, dataset_identity, motion):
+    for draw in (tiers, splits, cost, failures, decompositions, video, cka, dataset_identity, motion, headroom, composition, concept_gap, base_rate, consistency, rank_uncertainty, agreement_vs_cka, paraphrase):
         draw()
     tiers("acdc")
     print(f"figures written to {FIGURES}")

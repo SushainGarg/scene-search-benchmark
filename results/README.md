@@ -3,7 +3,8 @@
 Compact tables from the first full benchmark run, and the script that draws the headline figures from them. The write-up is [`docs/results.md`](../docs/results.md).
 
 ```bash
-python results/make_figures.py      # tables/*.csv → figures/*.png
+python results/stats.py            # tables/*.csv → tables/statistical_tests.csv
+python results/make_figures.py      # tables/*.csv → figures/*.png (also writes bdd100k_rank_bootstrap.csv)
 ```
 
 | Table | Content |
@@ -19,5 +20,11 @@ python results/make_figures.py      # tables/*.csv → figures/*.png
 | `axes_cka.csv` | Linear CKA between every pair of models on the same BDD100K test frames |
 | `axes_pooled.csv` | Dataset identity vs lighting: silhouette and probe balanced accuracy on BDD100K + ACDC + nuScenes frames |
 | `motion_probes.csv` | Motion probes on nuScenes clips per model and feature type (native clip, mean of frames, middle frame) |
+| `axes_queries.csv` | Per query and model: text, probe, oracle-direction and steered AUROC / AP, text-probe cosine, failure class |
+| `bdd100k_per_query_ap.csv` | AP per model for every answerable query of the pooled splits and the paraphrase split |
+| `bdd100k_agreement.csv` | Mean top-8 Jaccard overlap of retrieved frames for every model pair |
+| `bdd100k_buckets.csv` | mAP, P@8 and Lift@8 by query base rate (rare / medium / common) per split and model |
+| `bdd100k_rank_bootstrap.csv` | Median rank, 95% interval and P(first) over 2,000 query resamples |
+| `statistical_tests.csv` | Every tested claim: unit, test, effect size, bootstrap CI, raw and Holm-corrected p |
 
 Model names are as stored in the results (`name:` in `conf/model/*.yaml`).

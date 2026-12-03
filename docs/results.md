@@ -14,6 +14,7 @@ The tables behind every figure are in [`results/tables/`](../results/tables); `p
 - [Why retrieval fails: semantic axes](#why-retrieval-fails-semantic-axes)
 - [Video: motion is encoded but not retrievable](#video-motion-is-encoded-but-not-retrievable)
 - [Representation similarity and dataset identity](#representation-similarity-and-dataset-identity)
+- [Statistical tests](#statistical-tests)
 - [Caveats](#caveats)
 - [Reproducing](#reproducing)
 
@@ -21,17 +22,34 @@ The tables behind every figure are in [`results/tables/`](../results/tables); `p
 
 ## Headline findings
 
-1. **Six very different models share first place.** On BDD100K, DINOv3 dino.txt, Qwen3-VL-Embedding (2B and 8B), Ovis-VL-Embedding 2B, EmbeddingGemma 2 and PE-Core G/14 are not significantly different (pooled mAP 0.470–0.524, paired Wilcoxon with Holm correction over 5 query splits).
-2. **Scale buys little.** All four SigLIP2 sizes (base to giant, ~0.1B to ~1B image parameters) land within 0.01 mAP of each other; GVE 7B is *worse* than GVE 3B; Qwen3-VL-Embedding 8B is not separable from 2B. A base-size SigLIP2 reaches 92% of the best model's mean mAP at 18% of its latency and 9% of its GPU memory.
-3. **Composition is where everything breaks.** Single-attribute queries reach 0.62–0.78 mAP; two attributes drop to 0.25–0.51 and three attributes to 0.15–0.41, for every model.
-4. **Failures are alignment failures, not missing information.** Linear probes recover every attribute from every real model's image embedding (mean AUROC 0.94 for weather / scene / lighting, 0.88 for object counts, over 18 models), yet 33–65% of text queries fail. The share of these *alignment* failures tracks the leaderboard (Spearman −0.64 with pooled mAP).
-5. **Interventions confirm the diagnosis.** Steering a failing query towards the image-side concept direction raises its AP by +0.14 on average; removing a concept direction from the image embeddings costs that concept 0.17 AP but other concepts only 0.02.
-6. **Static appearance sits on single axes, counts do not.** One PCA axis separates 52% of static attributes but 13% of count attributes; sparse autoencoders give the purest axes but cover fewer attributes.
-7. **Ego-motion is encoded but not retrievable, and direction is missing entirely.** Text queries for motion (turning, braking, stopping) on nuScenes clips stay within 0.12 mAP of random for every model. Yet linear probes recover motion from the same embeddings: stopped vs moving at AUROC 0.97 and turning vs straight at 0.94 from native video embeddings (mean over 7 models), speed with R² up to 0.80. Whether the car turns *left or right* is not recoverable from any model (AUROC 0.57–0.67; signed yaw R² ≤ 0.05 while |yaw| reaches 0.73): the embeddings know *that* the car turns, not *which way*.
-8. **Model rankings transfer across datasets.** The 20-model ranking on BDD100K and ACDC has Spearman ρ = 0.82.
-9. **Native video embedding pays off for motion.** Embedding the clip natively instead of averaging its frames raises turning-vs-straight AUROC from 0.86 to 0.94 and |yaw| R² from 0.35 to 0.54 on average (GVE-7B: 0.25 → 0.73); X-CLIP gains nothing from it.
-10. **Representations converge, by family and with quality.** Linear CKA on identical frames is 0.73 between real models on average (0.02 against random). Models cluster by family and backbone (SigLIP2 large ↔ so400m 0.97, Qwen3-VL-Embedding 2B ↔ 8B 0.94, Qwen3-VL ↔ Ovis 0.91–0.92), and models that resemble the others more also retrieve better (Spearman 0.61 between mean CKA and pooled mAP).
-11. **Dataset identity dominates the embedding space.** A linear probe tells BDD100K, ACDC and nuScenes frames apart with balanced accuracy 0.99–1.00 for every model, and frames cluster by dataset far more than by lighting (silhouette 0.26 vs 0.04), even though lighting is also linearly decodable (0.91).
+Every quantitative claim below is tested in [`statistical_tests.csv`](../results/tables/statistical_tests.csv) (`python results/stats.py`): effect size, 95% bootstrap CI, and a Holm-corrected p-value across all 20 tests. See [Statistical tests](#statistical-tests).
+
+**Which model is best**
+
+1. **Six very different models share first place, and only the top two ranks are stable.** On BDD100K, DINOv3 dino.txt, Qwen3-VL-Embedding 2B and 8B, Ovis-VL-Embedding 2B, EmbeddingGemma 2 and PE-Core G/14 are not significantly different (pooled mAP 0.470–0.524; paired Wilcoxon, Holm-corrected, 187 queries). Bootstrapping the queries, DINOv3 dino.txt ranks first in 76% of resamples and Qwen3-VL-Embedding 8B in 24%; the other four move anywhere between rank 2 and 12.
+2. **Scale buys little.** SigLIP2 giant vs base: +0.008 AP (p = 0.79). Qwen3-VL-Embedding 8B vs 2B: +0.037 (p = 0.25). GVE 7B is significantly *worse* than GVE 3B (−0.066, p = 0.003). A base-size SigLIP2 reaches 92% of the best mean mAP at 18% of its latency and 9% of its GPU memory.
+3. **Rankings transfer across datasets.** BDD100K and ACDC rank the 19 real models alike (Spearman ρ = 0.79, 95% CI 0.49–0.90).
+
+**Why text retrieval fails**
+
+4. **Failures are alignment failures, not missing information.** Linear probes recover the queried attributes from every real model (mean AUROC 0.94 static, 0.88 counts), yet 33–65% of text queries fail. Models with more alignment failures rank lower (ρ = −0.64, p = 0.025), and a perfectly aligned query direction would add +0.065 mean AP for every model (CI 0.052–0.080).
+5. **Interventions confirm the diagnosis.** Steering a query towards the image-side concept direction (strength chosen on training frames) helps alignment failures more than working queries (+0.058 AP more, CI 0.047–0.069). Removing a concept direction hurts that concept by 0.15 AP more than other concepts (CI 0.14–0.17).
+6. **Misalignment is visible geometrically.** The cosine between a text query and the probe direction predicts how well the query ranks (ρ = 0.59 over 108 queries), without needing labels for the query.
+7. **Negation is the worst-aligned case: "no cars" retrieves cars.** Negated count queries rank below chance (mean AUROC 0.47; below 0.5 in 68% of model-query pairs) although probes recover the same attribute at 0.88. Their alignment gap is 0.20 AUROC larger than for positive count queries (p = 0.001).
+8. **Composition lowers AP because conjunctions are rare, not because they are misaligned.** From one to three attributes, AP falls from 0.48 to 0.24, but text AUROC *rises* (0.69 → 0.89), the probe–text gap shrinks (ρ = −0.54 over queries), and even a perfectly aligned direction falls from 0.58 to 0.26 AP. Compositional queries are a low-base-rate precision problem.
+9. **Wording matters as much as model choice.** The best and worst of three phrasings of the same concept differ by 0.30 AP on average; averaging the three wordings beats a single wording by +0.046 AP (p = 0.001), which is why the main splits use prompt ensembles.
+10. **Static appearance sits on single axes, counts do not.** One PCA axis covers 39 percentage points more static than count attributes (52% vs 13%, p = 0.002).
+
+**Video**
+
+11. **Ego-motion is encoded but not retrievable.** Text queries for turning, braking or stopping stay within 0.12 mAP of random for every model, yet probes on the same clip embeddings separate stopped from moving (AUROC 0.97) and turning from straight (0.94), and predict speed (R² up to 0.80).
+12. **Which way the car turns is barely encoded.** Left-vs-right AUROC is only 0.11 above chance and 0.25 below turning-vs-straight (both p = 0.008); signed yaw has R² ≤ 0.05 while |yaw| reaches 0.73. The embeddings know *that* the car turns far better than *which way*.
+13. **Native video embedding helps motion in 5 of 6 models, but the test is underpowered.** Turning-vs-straight AUROC +0.07 and |yaw| R² +0.20 over averaged frames (X-CLIP is the exception); with 6 models this is not significant after correction (p = 0.25).
+
+**Representations**
+
+14. **Similar representations retrieve the same frames.** CKA between models predicts the overlap of their top-8 results (Mantel ρ = 0.65, p = 0.001). Models cluster by family and backbone (SigLIP2 large ↔ so400m 0.97, Qwen3-VL 2B ↔ 8B 0.94, Qwen3-VL ↔ Ovis 0.91–0.92), and models closer to the rest retrieve better (ρ = 0.61, p = 0.026).
+15. **Dataset identity dominates the embedding space.** A linear probe tells BDD100K, ACDC and nuScenes frames apart at 0.99–1.00 balanced accuracy for every model, and frames cluster by dataset far more than by lighting (silhouette 0.26 vs 0.04).
 
 ---
 
@@ -43,9 +61,20 @@ Pooled mAP over the five query splits (single attributes, two- and three-attribu
 
 ![BDD100K mAP per query split](../results/figures/bdd100k_splits.png)
 
-- Paraphrasing the single-attribute queries changes a model's mAP by up to 0.09: prompt wording matters as much as the gap between tiers. The benchmark therefore averages several wordings per concept (prompt ensembling) in its main splits.
 - Object-count queries look easier than compositions partly because many are common: random ranking already reaches 0.31 mAP there.
-- On ACDC (adverse weather, ~4k images), 18 of 20 models fall in one tier: the split has too few queries to separate them ([`acdc_tiers.png`](../results/figures/acdc_tiers.png)). The ranking still agrees with BDD100K (ρ = 0.82).
+- On ACDC (adverse weather, ~4k images), 18 of 20 models fall in one tier: the split has too few queries to separate them ([`acdc_tiers.png`](../results/figures/acdc_tiers.png)). The ranking still agrees with BDD100K (ρ = 0.79).
+
+![Bootstrap rank intervals](../results/figures/rank_uncertainty.png)
+
+Resampling the 187 pooled queries 2,000 times shows how much a single leaderboard position can be trusted: only the top two ranks and the bottom five (within three places) are stable; models in between move by up to nine places.
+
+![mAP and Lift by base rate](../results/figures/base_rate.png)
+
+Rare concepts (< 1% of frames) score lowest in mAP but beat random ranking by over 100×; common concepts score high mainly because they are common (Lift ≈ 2). Reporting mAP alone would rank concept difficulty backwards.
+
+![Prompt wording](../results/figures/paraphrase.png)
+
+Three phrasings per concept, each scored separately. The best and worst wording differ by 0.30 AP on average, more than the 0.20 pooled-mAP gap between the best and the worst real model. Averaging the three wordings (orange) beats the mean single wording for most concepts, so the main splits use these ensembles.
 
 ## Accuracy vs cost
 
@@ -68,6 +97,18 @@ Encoding failures are essentially absent in real models (at most 1% of queries, 
 ![Single-axis coverage per decomposition](../results/figures/axes_coverage.png)
 
 Share of attributes that a single axis separates with AUROC ≥ 0.8, averaged over 18 models (random excluded). Static attributes are often carried by one direction; counts are spread over many, which matches their poor retrieval.
+
+![Alignment headroom per model](../results/figures/alignment_headroom.png)
+
+For each of 108 attribute queries: AP of the text query, of the concept direction alone (difference of class means on training frames, an oracle that sees labels), and of the text query steered towards that direction. The oracle direction alone adds 0.02 (DINOv3 dino.txt) to 0.15 AP (jina-v5-omni) over the text query, and steering the text query towards it adds 0.07–0.16 AP for every model, more than the direction alone: the text query and the image-side direction carry complementary information.
+
+![Composition, negation and geometry](../results/figures/alignment_composition.png)
+
+Left: ranking quality (AUROC) by query type. The probe recovers conjunctions as well as single attributes, and the text query actually ranks conjunctions *better*; negated count queries ("a road with no cars") rank below chance. Centre: AP falls with the number of attributes for the oracle direction as much as for the text query, because each added attribute makes positives rarer (base rate 21% → 3%). Right: per query and model, the cosine between text query and probe direction against text AUROC.
+
+![Alignment gap per concept](../results/figures/concept_alignment_gap.png)
+
+The gap is a property of the concept more than of the model: tunnel, night, fog and rain are well aligned in nearly every model, while negated counts and "clear weather" are poorly aligned in nearly all of them.
 
 ## Video: motion is encoded but not retrievable
 
@@ -102,7 +143,42 @@ Linear CKA between every pair of models, on the same 10,000 BDD100K test frames,
 
 ![Dataset identity vs lighting](../results/figures/axes_dataset_identity.png)
 
+![CKA vs retrieval agreement](../results/figures/agreement_vs_cka.png)
+
+Representation similarity translates into behaviour: model pairs with higher CKA return more of the same top-8 frames (Mantel ρ = 0.65, p = 0.001, permuting model labels because pairs share models). Even the most similar pair (SigLIP2 large / so400m, CKA 0.97) agrees on only 41% of its top-8 frames, and most pairs on under 10%: ensembles of these models have room to help.
+
 3,000 frames each from BDD100K, ACDC and nuScenes per model. Every model separates the datasets almost perfectly; lighting is decodable too, but it barely shapes the clusters. For retrieval this means a query is scored inside a space organised first by camera, sensor and location, which is one reason rankings are computed per dataset here.
+
+## Statistical tests
+
+Each quantitative claim, its unit of analysis and its test. Correlations across models or queries use Spearman's ρ with a bootstrap CI over the units; paired comparisons use the Wilcoxon signed-rank test with a bootstrap CI of the mean difference; the CKA-vs-agreement test permutes model labels (Mantel), because model pairs are not independent. p-values are Holm-corrected over all tests in the table. Generated by `python results/stats.py`.
+
+| Claim | Test | n | Effect | 95% CI | p (Holm) |
+|---|---|---|---|---|---|
+| Model rankings transfer from BDD100K to ACDC (models) | Spearman correlation | 19 | rho = 0.786 | [0.490, 0.904] | < 0.001 |
+| Models more similar to the others retrieve better (mean CKA vs pooled mAP) | Spearman correlation | 19 | rho = 0.614 | [0.154, 0.884] | 0.026 |
+| A larger share of alignment failures goes with lower pooled mAP (models) | Spearman correlation | 18 | rho = -0.640 | [-0.893, -0.144] | 0.025 |
+| Ablating a concept direction hurts that concept more than others (AP change, models) | Wilcoxon signed-rank (paired) | 18 | mean difference (a - b) = -0.152 | [-0.165, -0.138] | < 0.001 |
+| Steering helps alignment failures more than queries that already work (AP gain, models) | Wilcoxon signed-rank (paired) | 18 | mean difference (a - b) = 0.058 | [0.048, 0.069] | < 0.001 |
+| A perfectly aligned query direction beats the text query (mean AP, models) | Wilcoxon signed-rank (paired) | 18 | mean difference (a - b) = 0.065 | [0.052, 0.080] | < 0.001 |
+| Text-probe cosine predicts text-query AUROC (queries, averaged over models) | Spearman correlation | 108 | rho = 0.590 | [0.442, 0.713] | < 0.001 |
+| The probe-text AUROC gap shrinks as queries combine more attributes (queries) | Spearman correlation | 108 | rho = -0.536 | [-0.678, -0.365] | < 0.001 |
+| Negated count queries ('no cars') are worse aligned than positive ones (AUROC gap, queries) | Mann-Whitney U | 6 vs 12 | difference of means (a - b) = 0.202 | [0.158, 0.243] | 0.001 |
+| One PCA axis covers more static than count attributes (share covered, models) | Wilcoxon signed-rank (paired) | 18 | mean difference (a - b) = 0.391 | [0.345, 0.435] | 0.002 |
+| Native video embedding beats the mean of frames on turning_vs_straight (auroc, models) | Wilcoxon signed-rank (paired) | 6 | mean difference (a - b) = 0.071 | [0.029, 0.110] | 0.250 |
+| Native video embedding beats the mean of frames on abs_yaw_deg (r2, models) | Wilcoxon signed-rank (paired) | 6 | mean difference (a - b) = 0.203 | [0.070, 0.338] | 0.250 |
+| Whether the car turns is far better encoded than which way (AUROC, models) | Wilcoxon signed-rank (paired) | 11 | mean difference (a - b) = 0.252 | [0.236, 0.269] | 0.008 |
+| Turn direction is only weakly above chance (left-vs-right AUROC minus 0.5, models) | Wilcoxon signed-rank (paired) | 11 | mean difference (a - b) = 0.108 | [0.094, 0.123] | 0.008 |
+| Models with similar representations retrieve the same frames (CKA vs top-8 Jaccard) | Mantel (permutation of models) | 19 models, 171 pairs | rho = 0.649 |  | 0.001 |
+| Scale: siglip2-giant-opt-patch16-384 vs siglip2-base (AP, pooled queries) | Wilcoxon signed-rank (paired) | 187 | mean difference (a - b) = 0.008 | [-0.024, 0.040] | 0.785 |
+| Scale: qwen3-vl-embedding-8b vs qwen3-vl-embedding-2b (AP, pooled queries) | Wilcoxon signed-rank (paired) | 187 | mean difference (a - b) = 0.037 | [-0.001, 0.076] | 0.250 |
+| Scale: gve-7b vs gve-3b (AP, pooled queries) | Wilcoxon signed-rank (paired) | 187 | mean difference (a - b) = -0.066 | [-0.102, -0.030] | 0.003 |
+| Averaging three wordings beats a single wording on average (AP, models) | Wilcoxon signed-rank (paired) | 19 | mean difference (a - b) = 0.046 | [0.032, 0.059] | 0.001 |
+| Spread between the best and worst wording of a concept (AP, models) | Wilcoxon signed-rank (paired) | 19 | mean (best - worst wording) = 0.301 | [0.284, 0.318] | < 0.001 |
+
+Two claims do not survive correction and are stated as trends only: native video embedding vs averaged frames (6 models with both feature types) and Qwen3-VL-Embedding 8B vs 2B.
+
+![Consistency across datasets and models](../results/figures/consistency.png)
 
 ## Caveats
 
