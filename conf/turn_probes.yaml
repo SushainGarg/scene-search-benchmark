@@ -1,0 +1,24 @@
+defaults:
+  - site: public
+  - dataset: nuscenes
+  - device: auto
+  - _self_
+
+models: [clip_b32, siglip2_base, siglip2_large, siglip2_so400m, siglip2_giant, metaclip2, metaclip2_giant, dinov3_txt, pe_core_l14, pe_core_g14, xclip_large, cosmos_embed1, qwen3_vl_embedding, qwen3_vl_embedding_8b, jina_v5_omni_small, ovis_vl_embedding_2b, embeddinggemma2, gve_3b, gve_7b, random]
+native_video: [cosmos_embed1, xclip_large, gve_3b, gve_7b, jina_v5_omni_small, embeddinggemma2, ovis_vl_embedding_2b]
+left_hand_traffic: [singapore]
+out_dir: ${site.artifacts_root}/axes/${dataset.name}/turns
+seed: 0
+folds: 5
+inner_folds: 3
+Cs: [0.01, 0.1, 1.0, 10.0]
+
+pose:
+  stopped_speed: 0.5
+  accel: 0.5
+  turn_deg: 30
+  straight_deg: 5
+
+hydra:
+  run:
+    dir: ${site.artifacts_root}/hydra/turn_probes/${now:%Y-%m-%d_%H-%M-%S}
