@@ -62,7 +62,7 @@ def main(cfg):
             T = dict(zip(names, normalize(encode_text(enc, [cfg.phrases[n] for n in names], False))))
             del enc
             torch.cuda.empty_cache()
-        pairs = {t: tuple(p) for t, p in cfg.text_pairs.items()}
+        pairs = {t: tuple(p) for t, p in (cfg.text_pairs or {}).items()}
         for fname, (keep, F) in feats.items():
             sub = table.loc[keep]
             base = {"model": mcfg.name, "features": fname, "native_video": name in cfg.native_video and fname == "clip", "dim": F.shape[1]}

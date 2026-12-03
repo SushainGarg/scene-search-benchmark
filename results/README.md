@@ -16,5 +16,8 @@ python results/make_figures.py      # tables/*.csv → figures/*.png
 | `axes_methods_by_model.csv`, `axes_methods_mean.csv` | Decomposition quality: single-axis coverage, purity, reconstruction, retrieval preservation, stability |
 | `axes_probe_auroc.csv` | Linear-probe AUROC per model and attribute |
 | `axes_failures.csv` | Failure-class shares, steering gains and ablation effects per model |
+| `axes_cka.csv` | Linear CKA between every pair of models on the same BDD100K test frames |
+| `axes_pooled.csv` | Dataset identity vs lighting: silhouette and probe balanced accuracy on BDD100K + ACDC + nuScenes frames |
+| `motion_probes.csv` | Motion probes on nuScenes clips per model and feature type (native clip, mean of frames, middle frame) |
 
 Model names are as stored in the results (`name:` in `conf/model/*.yaml`).

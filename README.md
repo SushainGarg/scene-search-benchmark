@@ -15,7 +15,8 @@ This repository is an evaluation and analysis suite for text-to-scene retrieval 
 - **Six very different models tie for first place** on BDD100K (DINOv3 dino.txt, Qwen3-VL-Embedding 2B / 8B, Ovis-VL-Embedding, EmbeddingGemma 2, PE-Core G/14), and **scale buys little**: all four SigLIP2 sizes are within 0.01 mAP, and a base-size SigLIP2 reaches 92% of the best mean mAP at 18% of its latency and 9% of its GPU memory.
 - **Composition breaks every model**: 0.62–0.78 mAP on single attributes, 0.15–0.41 on three-attribute queries.
 - **Failures are alignment, not missing information**: probes recover the queried attributes from every model's image embeddings (AUROC 0.94 static, 0.88 counts), yet 33–65% of text queries fail; steering the query towards the image-side concept direction repairs them (+0.14 AP), and ablating a concept direction is concept-specific (−0.17 vs −0.02 AP).
-- **No model retrieves ego-motion**: on nuScenes clips motion queries stay within 0.12 mAP of random for every model, native video embedders included.
+- **Ego-motion is encoded but not retrievable**: text queries for turning or braking stay near random on nuScenes clips, yet linear probes recover stopping and turning from the same embeddings (AUROC 0.97 / 0.94). Only the *direction* of a turn is missing, from every model.
+- **Representations converge**: models cluster by family and backbone (CKA up to 0.97), the ones closer to the rest retrieve better, and every model encodes *which dataset* a frame comes from almost perfectly.
 
 Full results, figures and caveats: [`docs/results.md`](docs/results.md).
 

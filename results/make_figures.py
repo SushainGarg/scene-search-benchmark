@@ -10,6 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.cluster.hierarchy import leaves_list, linkage
 
 HERE = Path(__file__).resolve().parent
 TABLES, FIGURES = HERE / "tables", HERE / "figures"
@@ -176,8 +177,81 @@ def video():
     save(fig, "nuscenes_video")
 
 
+def cka():
+    """Linear CKA between models on the same BDD100K test frames, clustered."""
+    c = pd.read_csv(TABLES / "axes_cka.csv")
+    c = c[(c.a != "random") & (c.b != "random")]
+    models = sorted(set(c.a) | set(c.b))
+    m = pd.DataFrame(np.eye(len(models)), index=models, columns=models)
+    for a, b, v in c[["a", "b", "cka"]].itertuples(index=False):
+        m.loc[a, b] = m.loc[b, a] = v
+    d = 1 - m.to_numpy()
+    order = leaves_list(linkage(d[np.triu_indices(len(d), 1)], "average"))
+    m = m.iloc[order, order].rename(index=name, columns=name)
+    fig, ax = plt.subplots(figsize=(8.2, 7))
+    im = ax.imshow(m.to_numpy(), cmap="viridis", vmin=0.45, vmax=1)
+    ax.set_xticks(range(len(m)), m.columns, rotation=60, ha="right")
+    ax.set_yticks(range(len(m)), m.index)
+    for (i, j), v in np.ndenumerate(m.to_numpy()):
+        if i != j:
+            ax.text(j, i, f"{v:.2f}"[1:], ha="center", va="center", fontsize=5.5, color="w" if v < 0.75 else "k")
+    fig.colorbar(im, ax=ax, label="linear CKA", fraction=0.04)
+    ax.set_title("Representation similarity on identical BDD100K frames (clustered)", loc="left")
+    save(fig, "axes_cka")
+
+
+def dataset_identity():
+    """How strongly the embedding separates datasets compared with lighting conditions."""
+    p = pd.read_csv(TABLES / "axes_pooled.csv")
+    p = p[p.model != "random"].set_index("model").sort_values("silhouette_full:dataset")
+    y = np.arange(len(p))
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 0.28 * len(p) + 1.6), sharey=True)
+    for ax, (a, b, label) in zip(axes, [("silhouette_full:dataset", "silhouette_full:lighting", "silhouette (cosine)"), ("probe_bacc:dataset", "probe_bacc:lighting", "linear probe balanced accuracy")]):
+        ax.barh(y + 0.2, p[a], 0.4, color="#264653", label="which dataset (BDD100K / ACDC / nuScenes)")
+        ax.barh(y - 0.2, p[b], 0.4, color="#e9c46a", label="lighting (day / night / twilight)")
+        ax.set_xlabel(label)
+    axes[0].set_yticks(y, [name(m) for m in p.index])
+    axes[0].axvline(0, color="k", lw=0.6)
+    axes[1].set_xlim(0.8, 1.005)
+    axes[0].legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(1.05, -0.07), ncol=2)
+    axes[0].set_title("Clusters form around the dataset, not the condition", loc="left")
+    axes[1].set_title("Both are linearly decodable; dataset almost perfectly", loc="left")
+    save(fig, "axes_dataset_identity")
+
+
+def motion():
+    """Ego-motion recoverable by linear probes from native clip embeddings, mean-of-frames and one frame."""
+    mo = pd.read_csv(TABLES / "motion_probes.csv")
+    mo = mo[mo.model != "random"]
+    groups = {
+        "native video embedding": mo[(mo.features == "clip") & mo.native_video.astype(bool)],
+        "mean of frame embeddings": mo[mo.features == "frames_mean"],
+        "single middle frame": mo[mo.features == "frame_mid"],
+    }
+    colours = ["#e76f51", "#2a9d8f", "#8d99ae"]
+    panels = [
+        ("auroc", ["stopped_vs_moving", "turning_vs_straight", "accel_vs_brake", "left_vs_right"], ["stopped vs\nmoving", "turning vs\nstraight", "accelerating\nvs braking", "turning left\nvs right"], "probe AUROC", (0.5, 1.0), 0.5),
+        ("r2", ["speed", "abs_yaw_deg", "dspeed", "yaw_deg"], ["speed", "|yaw change|", "speed change", "signed yaw\nchange"], "ridge R² (scene-grouped CV)", (-0.45, 0.85), 0.0),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(11.5, 3.9))
+    for ax, (metric, targets, labels, ylabel, lim, chance) in zip(axes, panels):
+        x = np.arange(len(targets))
+        for k, ((label, g), colour) in enumerate(zip(groups.items(), colours)):
+            v = g[g.metric == metric].groupby("target").value
+            mean, lo, hi = v.mean().reindex(targets), v.min().reindex(targets), v.max().reindex(targets)
+            ax.bar(x + (k - 1) * 0.26, mean, 0.26, color=colour, label=label, yerr=np.vstack([mean - lo, hi - mean]), capsize=2, error_kw={"lw": 0.7})
+        ax.axhline(chance, color="k", lw=0.6, ls=":")
+        ax.set_xticks(x, labels)
+        ax.set_ylim(*lim)
+        ax.set_ylabel(ylabel)
+    axes[0].legend(frameon=False, fontsize=7, loc="upper right")
+    axes[0].set_title("Motion is in the embeddings (bars: mean, whiskers: min-max over models)", loc="left")
+    axes[1].set_title("Magnitude yes, direction no", loc="left")
+    save(fig, "motion_probes")
+
+
 if __name__ == "__main__":
-    for draw in (tiers, splits, cost, failures, decompositions, video):
+    for draw in (tiers, splits, cost, failures, decompositions, video, cka, dataset_identity, motion):
         draw()
     tiers("acdc")
     print(f"figures written to {FIGURES}")
