@@ -143,10 +143,27 @@ def main():
     rows.append(paired("Averaging three wordings beats a single wording on average (AP, models)", j.ensemble, j["mean"]))
     rows.append(paired("Spread between the best and worst wording of a concept (AP, models)", j["max"], j["min"], effect="mean (best - worst wording)"))
 
+    neg = q[q.kind.isin(["absence", "presence"])].assign(obj=lambda d: d.query_id.str.split(":").str[0])
+    neg = neg.pivot_table(index=["model", "obj"], columns="kind", values="auroc_text").groupby("model").mean()
+    rows.append(paired("Negating the score of the positive query beats a negated text query (AUROC on 'no X', models)", neg.presence, neg.absence))
+
     out = pd.DataFrame(rows)
     out["p_holm"] = holm(out.p)
     out.round(4).to_csv(TABLES / "statistical_tests.csv", index=False)
     print(out[["claim", "n", "value", "ci_low", "ci_high", "p_holm"]].round(3).to_string(index=False))
+
+    pooled_map = bdd.drop("random", errors="ignore")
+    expl = []
+    for method in ["pca", "ica", "fa_varimax", "nmf", "sae", "splice"]:
+        d = m[m.method == method].set_index("model").join(pooled_map.rename("pooled_map"), how="inner")
+        for col in ["coverage_static", "coverage_count", "purity", "r2", "retrieval_preservation", "stability"]:
+            if d[col].notna().sum() >= 8:
+                rho, pv = spearmanr(d[col], d.pooled_map, nan_policy="omit")
+                expl.append({"method": method, "property": col, "n": int(d[col].notna().sum()), "rho": rho, "p": pv})
+    expl = pd.DataFrame(expl)
+    expl["p_holm"] = holm(expl.p)
+    expl.round(4).to_csv(TABLES / "decomposition_vs_retrieval.csv", index=False)
+    print(f"decomposition vs retrieval: {len(expl)} correlations, {int((expl.p < 0.05).sum())} with raw p < 0.05, {int((expl.p_holm < 0.05).sum())} after Holm")
 
 
 if __name__ == "__main__":

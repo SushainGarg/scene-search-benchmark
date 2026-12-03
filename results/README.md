@@ -26,5 +26,7 @@ python results/make_figures.py      # tables/*.csv → figures/*.png (also write
 | `bdd100k_buckets.csv` | mAP, P@8 and Lift@8 by query base rate (rare / medium / common) per split and model |
 | `bdd100k_rank_bootstrap.csv` | Median rank, 95% interval and P(first) over 2,000 query resamples |
 | `statistical_tests.csv` | Every tested claim: unit, test, effect size, bootstrap CI, raw and Holm-corrected p |
+| `decomposition_vs_retrieval.csv` | Spearman correlations between decomposition properties and pooled mAP (exploratory, own Holm correction) |
+| `axes_top_pcs.csv` | Top three PCA axes per model with their closest concept words and best-separated attributes |
 
 Model names are as stored in the results (`name:` in `conf/model/*.yaml`).

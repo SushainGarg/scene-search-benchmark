@@ -22,7 +22,7 @@ The tables behind every figure are in [`results/tables/`](../results/tables); `p
 
 ## Headline findings
 
-Every quantitative claim below is tested in [`statistical_tests.csv`](../results/tables/statistical_tests.csv) (`python results/stats.py`): effect size, 95% bootstrap CI, and a Holm-corrected p-value across all 20 tests. See [Statistical tests](#statistical-tests).
+Every quantitative claim below is tested in [`statistical_tests.csv`](../results/tables/statistical_tests.csv) (`python results/stats.py`): effect size, 95% bootstrap CI, and a Holm-corrected p-value across all 21 tests. See [Statistical tests](#statistical-tests).
 
 **Which model is best**
 
@@ -35,7 +35,7 @@ Every quantitative claim below is tested in [`statistical_tests.csv`](../results
 4. **Failures are alignment failures, not missing information.** Linear probes recover the queried attributes from every real model (mean AUROC 0.94 static, 0.88 counts), yet 33–65% of text queries fail. Models with more alignment failures rank lower (ρ = −0.64, p = 0.025), and a perfectly aligned query direction would add +0.065 mean AP for every model (CI 0.052–0.080).
 5. **Interventions confirm the diagnosis.** Steering a query towards the image-side concept direction (strength chosen on training frames) helps alignment failures more than working queries (+0.058 AP more, CI 0.047–0.069). Removing a concept direction hurts that concept by 0.15 AP more than other concepts (CI 0.14–0.17).
 6. **Misalignment is visible geometrically.** The cosine between a text query and the probe direction predicts how well the query ranks (ρ = 0.59 over 108 queries), without needing labels for the query.
-7. **Negation is the worst-aligned case: "no cars" retrieves cars.** Negated count queries rank below chance (mean AUROC 0.47; below 0.5 in 68% of model-query pairs) although probes recover the same attribute at 0.88. By family: contrastive image encoders 0.45 (below chance), multimodal-LLM embedders 0.50 (at chance): an LLM text tower does not fix negation here. Their alignment gap is 0.20 AUROC larger than for positive count queries (p = 0.001).
+7. **Negation is the worst-aligned case: "no cars" retrieves cars.** Negated count queries rank below chance (mean AUROC 0.47; below 0.5 in 68% of model-query pairs) although probes recover the same attribute at 0.88. By family: contrastive image encoders 0.45 (below chance), multimodal-LLM embedders 0.50 (at chance): an LLM text tower does not fix negation here. Splitting the query into an operator and a concept does: ranking by the negated score of the positive query ("a road with cars") reaches 0.66 AUROC, +0.19 over the negated text query (CI 0.15–0.23, p < 0.001, better in 99 of 108 model-object pairs), closing almost half of the gap to the probe (0.88). Their alignment gap is 0.20 AUROC larger than for positive count queries (p = 0.001).
 8. **Composition lowers AP because conjunctions are rare, not because they are misaligned.** From one to three attributes, AP falls from 0.48 to 0.24, but text AUROC *rises* (0.69 → 0.89), the probe–text gap shrinks (ρ = −0.54 over queries), and even a perfectly aligned direction falls from 0.58 to 0.26 AP. Compositional queries are a low-base-rate precision problem.
 9. **Wording matters as much as model choice.** The best and worst of three phrasings of the same concept differ by 0.30 AP on average; averaging the three wordings beats a single wording by +0.046 AP (p = 0.001), which is why the main splits use prompt ensembles.
 10. **Static appearance sits on single axes, counts do not.** One PCA axis covers 39 percentage points more static than count attributes (52% vs 13%, p = 0.002).
@@ -98,6 +98,14 @@ Encoding failures are essentially absent in real models (at most 1% of queries, 
 
 Share of attributes that a single axis separates with AUROC ≥ 0.8, averaged over 18 models (random excluded). Static attributes are often carried by one direction; counts are spread over many, which matches their poor retrieval.
 
+**Embedding decomposition: what the unsupervised methods show.** Three results, all descriptive and largely expected:
+
+- **The dominant axis is illumination.** The first principal component is closest to the concepts "night / dark night / headlights" in 16 of 18 models ([`axes_top_pcs.csv`](../results/tables/axes_top_pcs.csv)); PE-Core L/14 and X-CLIP put highway vs city first instead.
+- **The task needs few dimensions.** 64 PCA or ICA components keep 95% of the retrieval ranking on average (minimum 0.88) for embeddings of 512 to 4,096 dimensions; sparse autoencoders give the purest single features (purity 0.38 vs about 0.2) but each latent covers few attributes.
+- **How cleanly a model decomposes does not predict how well it retrieves.** Across 35 correlations between decomposition properties (single-axis coverage, purity, reconstruction, retrieval preservation, stability) and pooled mAP, 3 have raw p < 0.05 and none survives Holm correction ([`decomposition_vs_retrieval.csv`](../results/tables/decomposition_vs_retrieval.csv)).
+
+The decomposition results that matter for retrieval are the supervised ones: concept directions that expose the alignment gap, ablate a concept selectively, steer a query, and, through a NOT operator, repair negation.
+
 ![Alignment headroom per model](../results/figures/alignment_headroom.png)
 
 For each of 108 attribute queries: AP of the text query, of the concept direction alone (difference of class means on training frames, an oracle that sees labels), and of the text query steered towards that direction. The oracle direction alone adds 0.02 (DINOv3 dino.txt) to 0.15 AP (jina-v5-omni) over the text query, and steering the text query towards it adds 0.07–0.16 AP for every model, more than the direction alone: the text query and the image-side direction carry complementary information.
@@ -109,6 +117,10 @@ Left: ranking quality (AUROC) by query type. The probe recovers conjunctions as 
 ![Alignment gap per concept](../results/figures/concept_alignment_gap.png)
 
 The gap is a property of the concept more than of the model: tunnel, night, fog and rain are well aligned in nearly every model, while negated counts and "clear weather" are poorly aligned in nearly all of them.
+
+![Negation per model](../results/figures/negation.png)
+
+For "no X" queries (no car, pedestrian, truck, bus, motorcycle, bicycle), the negated text query sits at or below chance for every model, while the image embeddings encode the absence (probe, 0.83–0.93). Because "no X" and "X present" are exact complements on the test frames, ranking by the negated score of the positive query is a training-free, label-free query decomposition (NOT + concept). It improves every model family, most for the contrastive encoders whose text queries do worst (SigLIP2 large and so400m: 0.38 → 0.74). The remaining gap to the probe is the ordinary alignment gap of the positive count queries. An LLM query decomposer that produces such clauses automatically is implemented (`DecomposedRetriever`, `*_decomposed` tasks) and is the next experiment.
 
 ## Video: motion is encoded but not retrievable
 
@@ -156,7 +168,7 @@ Each quantitative claim, its unit of analysis and its test. Correlations across 
 | Claim | Test | n | Effect | 95% CI | p (Holm) |
 |---|---|---|---|---|---|
 | Model rankings transfer from BDD100K to ACDC (models) | Spearman correlation | 19 | rho = 0.786 | [0.490, 0.904] | < 0.001 |
-| Models more similar to the others retrieve better (mean CKA vs pooled mAP) | Spearman correlation | 19 | rho = 0.614 | [0.154, 0.884] | 0.026 |
+| Models more similar to the others retrieve better (mean CKA vs pooled mAP) | Spearman correlation | 19 | rho = 0.614 | [0.162, 0.881] | 0.026 |
 | A larger share of alignment failures goes with lower pooled mAP (models) | Spearman correlation | 18 | rho = -0.640 | [-0.893, -0.144] | 0.025 |
 | Ablating a concept direction hurts that concept more than others (AP change, models) | Wilcoxon signed-rank (paired) | 18 | mean difference (a - b) = -0.152 | [-0.165, -0.138] | < 0.001 |
 | Steering helps alignment failures more than queries that already work (AP gain, models) | Wilcoxon signed-rank (paired) | 18 | mean difference (a - b) = 0.058 | [0.048, 0.069] | < 0.001 |
@@ -175,8 +187,9 @@ Each quantitative claim, its unit of analysis and its test. Correlations across 
 | Scale: gve-7b vs gve-3b (AP, pooled queries) | Wilcoxon signed-rank (paired) | 187 | mean difference (a - b) = -0.066 | [-0.102, -0.030] | 0.003 |
 | Averaging three wordings beats a single wording on average (AP, models) | Wilcoxon signed-rank (paired) | 19 | mean difference (a - b) = 0.046 | [0.032, 0.059] | 0.001 |
 | Spread between the best and worst wording of a concept (AP, models) | Wilcoxon signed-rank (paired) | 19 | mean (best - worst wording) = 0.301 | [0.284, 0.318] | < 0.001 |
+| Negating the score of the positive query beats a negated text query (AUROC on 'no X', models) | Wilcoxon signed-rank (paired) | 18 | mean difference (a - b) = 0.189 | [0.147, 0.233] | < 0.001 |
 
-Two claims do not survive correction and are stated as trends only: native video embedding vs averaged frames (6 models with both feature types) and Qwen3-VL-Embedding 8B vs 2B.
+Four tests are not significant after correction. Two are stated as trends only: native video embedding vs averaged frames, on both targets (6 models with both feature types). The other two are the scale comparisons SigLIP2 giant vs base and Qwen3-VL-Embedding 8B vs 2B, where no significant difference is the finding.
 
 ![Consistency across datasets and models](../results/figures/consistency.png)
 

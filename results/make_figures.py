@@ -436,8 +436,30 @@ def paraphrase():
     save(fig, "paraphrase")
 
 
+def negation():
+    """'No X' queries per model: the negated text query, the negated score of the positive query, and the probe."""
+    q = pd.read_csv(TABLES / "axes_queries.csv")
+    q = q[(q.model != "random") & q.kind.isin(["absence", "presence"])].assign(obj=lambda d: d.query_id.str.split(":").str[0])
+    text = q.pivot_table(index=["model", "obj"], columns="kind", values="auroc_text").groupby("model").mean()
+    probe = q[q.kind == "absence"].groupby("model").auroc_probe.mean()
+    t = pd.read_csv(TABLES / "bdd100k_tiers.csv", index_col=0).pooled_mAP
+    d = text.join(probe.rename("probe")).join(t).sort_values("pooled_mAP")
+    y = np.arange(len(d))
+    fig, ax = plt.subplots(figsize=(7.8, 0.3 * len(d) + 1.5))
+    ax.hlines(y, d.absence, d.probe, color="#dddddd", lw=2, zorder=1)
+    ax.scatter(d.absence, y, color="#264653", zorder=3, label='text query "a road with no cars"')
+    ax.scatter(d.presence, y, color="#e76f51", zorder=3, label='negated score of "a road with cars"')
+    ax.scatter(d.probe, y, color="#e9c46a", marker="D", zorder=3, label="linear probe (oracle, uses labels)")
+    ax.axvline(0.5, color="k", lw=0.6, ls=":")
+    ax.set_yticks(y, [name(m) for m in d.index])
+    ax.set_xlabel("AUROC on 'no X' queries (mean over 6 object types, held-out frames)")
+    ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.45, -0.1), ncol=2)
+    ax.set_title("Negation: splitting 'NOT' from the concept closes almost half the gap to the probe", loc="left")
+    save(fig, "negation")
+
+
 if __name__ == "__main__":
-    for draw in (tiers, splits, cost, failures, decompositions, video, cka, dataset_identity, motion, headroom, composition, concept_gap, base_rate, consistency, rank_uncertainty, agreement_vs_cka, paraphrase):
+    for draw in (tiers, splits, cost, failures, decompositions, video, cka, dataset_identity, motion, headroom, composition, concept_gap, base_rate, consistency, rank_uncertainty, agreement_vs_cka, paraphrase, negation):
         draw()
     tiers("acdc")
     print(f"figures written to {FIGURES}")

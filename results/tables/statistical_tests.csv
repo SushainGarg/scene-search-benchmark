@@ -1,6 +1,6 @@
 claim,test,n,effect,value,ci_low,ci_high,statistic,p,p_holm
 Model rankings transfer from BDD100K to ACDC (models),Spearman correlation,19,rho,0.786,0.4902,0.9038,0.786,0.0001,0.0009
-Models more similar to the others retrieve better (mean CKA vs pooled mAP),Spearman correlation,19,rho,0.614,0.1543,0.8844,0.614,0.0052,0.0258
+Models more similar to the others retrieve better (mean CKA vs pooled mAP),Spearman correlation,19,rho,0.614,0.1618,0.881,0.614,0.0052,0.0258
 A larger share of alignment failures goes with lower pooled mAP (models),Spearman correlation,18,rho,-0.6405,-0.8928,-0.1441,-0.6405,0.0042,0.0251
 "Ablating a concept direction hurts that concept more than others (AP change, models)",Wilcoxon signed-rank (paired),18,mean difference (a - b),-0.1518,-0.1652,-0.138,0.0,0.0,0.0001
 "Steering helps alignment failures more than queries that already work (AP gain, models)",Wilcoxon signed-rank (paired),18,mean difference (a - b),0.0584,0.0475,0.0689,0.0,0.0,0.0001
@@ -19,3 +19,4 @@ Models with similar representations retrieve the same frames (CKA vs top-8 Jacca
 "Scale: gve-7b vs gve-3b (AP, pooled queries)",Wilcoxon signed-rank (paired),187,mean difference (a - b),-0.0663,-0.1018,-0.03,4413.0,0.0004,0.0034
 "Averaging three wordings beats a single wording on average (AP, models)",Wilcoxon signed-rank (paired),19,mean difference (a - b),0.0458,0.0319,0.0591,8.0,0.0001,0.0012
 "Spread between the best and worst wording of a concept (AP, models)",Wilcoxon signed-rank (paired),19,mean (best - worst wording),0.3015,0.2844,0.3178,0.0,0.0,0.0001
+"Negating the score of the positive query beats a negated text query (AUROC on 'no X', models)",Wilcoxon signed-rank (paired),18,mean difference (a - b),0.1892,0.147,0.2332,0.0,0.0,0.0001

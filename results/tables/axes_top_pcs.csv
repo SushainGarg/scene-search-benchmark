@@ -1,0 +1,55 @@
+model,axis,name,top_attributes,max_auroc_gap,purity
+CLIP_ViT-B-32,0,"-night, -artificial light, -dark night","lighting=night 0.02, lighting=day 0.95, weather=overcast 0.76",0.4799,0.1474
+CLIP_ViT-B-32,1,"-motorway, +city street, +one-way street","scene=highway 0.20, n_pedestrian>=3 0.78, scene=urban 0.77",0.3042,0.1145
+CLIP_ViT-B-32,2,"+motorway, -utility pole, -suburban neighbourhood","n_motorcycle>=1 0.70, weather=snowy 0.30, scene=residential 0.36",0.1963,0.1387
+dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd,0,"-night, -dark night, -headlights","lighting=night 0.06, lighting=day 0.91, n_pedestrian>=3 0.79",0.4394,0.1196
+dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd,1,"+night, +dark night, -motorway","lighting=night 0.81, lighting=day 0.22, scene=highway 0.24",0.3132,0.1112
+dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd,2,"-suburban neighbourhood, +taxi, -utility pole","n_pedestrian>=3 0.74, scene=residential 0.28, n_motorcycle>=1 0.71",0.2368,0.1124
+embeddinggemma-2,0,"+dark night, +night, +headlights","lighting=night 0.89, lighting=day 0.14, n_pedestrian>=3 0.23",0.388,0.1245
+embeddinggemma-2,1,"-dark night, -night, -illuminated signs","lighting=night 0.14, lighting=day 0.81, weather=cloudy 0.73",0.3619,0.147
+embeddinggemma-2,2,"-highway, -motorway, -freeway","scene=highway 0.12, scene=residential 0.72, n_car>=1 0.71",0.3833,0.1561
+gve-3b,0,"-night, -dark night, -neon lights","lighting=night 0.00, lighting=day 0.97, weather=cloudy 0.80",0.4951,0.1636
+gve-3b,1,"+highway, +motorway, -city street","scene=highway 0.88, n_pedestrian>=3 0.17, scene=urban 0.20",0.3837,0.1543
+gve-3b,2,"+heavy traffic, +congestion, +traffic jam","scene=residential 0.17, n_car>=1 0.67, scene=highway 0.67",0.3292,0.2154
+gve-7b,0,"-dark night, -night, -artificial light","lighting=night 0.00, lighting=day 0.96, weather=cloudy 0.80",0.4953,0.1657
+gve-7b,1,"-highway, +city street, -highway ramp","scene=highway 0.11, n_pedestrian>=3 0.82, n_pedestrian>=1 0.79",0.395,0.1661
+gve-7b,2,"+heavy traffic, +traffic jam, +congestion","scene=residential 0.19, scene=highway 0.65, n_car>=1 0.63",0.3121,0.2419
+jina-embeddings-v5-omni-small,0,"-night, -dark night, -headlights","lighting=night 0.02, lighting=day 0.95, weather=overcast 0.74",0.4838,0.1314
+jina-embeddings-v5-omni-small,1,"-highway, -motorway, -highway ramp","scene=highway 0.14, scene=urban 0.75, lighting=night 0.71",0.3636,0.1414
+jina-embeddings-v5-omni-small,2,"+green traffic light, -houses, -cars","scene=residential 0.16, n_car>=1 0.26, n_pedestrian>=3 0.68",0.3357,0.1831
+metaclip2,0,"-dark night, -night, -motorway","n_pedestrian>=3 0.79, lighting=night 0.22, lighting=day 0.77",0.2886,0.0921
+metaclip2,1,"-night, -dark night, -street lights","lighting=night 0.04, lighting=day 0.91, weather=cloudy 0.79",0.4595,0.1625
+metaclip2,2,"-tall buildings, -skyscrapers, +dashcam view","n_pedestrian>=3 0.34, scene=parking 0.37, n_pedestrian>=1 0.38",0.1593,0.1156
+metaclip-2-worldwide-giant,0,"+dark night, +night, +headlights","lighting=night 0.98, lighting=day 0.06, weather=overcast 0.22",0.4844,0.1468
+metaclip-2-worldwide-giant,1,"+night, -motorway, -highway","scene=highway 0.25, scene=urban 0.73, weather=snowy 0.71",0.2513,0.1009
+metaclip-2-worldwide-giant,2,"+residential street, -highway ramp, +city street","scene=parking 0.22, scene=residential 0.67, scene=highway 0.34",0.2786,0.1713
+ovis-vl-embedding-2b,0,"-dark night, -night, -artificial light","lighting=night 0.01, lighting=day 0.96, weather=cloudy 0.78",0.4941,0.136
+ovis-vl-embedding-2b,1,"+highway, +freeway, +motorway","scene=highway 0.90, n_pedestrian>=3 0.15, scene=urban 0.19",0.3969,0.1441
+ovis-vl-embedding-2b,2,"-residential street, -suburban neighbourhood, -parked cars","scene=residential 0.12, n_pedestrian>=3 0.70, n_bus>=1 0.65",0.3762,0.2264
+pe-core-g14-448,0,"-night, -dark night, -neon lights","lighting=night 0.08, lighting=day 0.88, weather=cloudy 0.77",0.4233,0.1558
+pe-core-g14-448,1,"+night, +dark night, +artificial light","lighting=night 0.86, lighting=day 0.16, n_pedestrian>=3 0.26",0.3631,0.1102
+pe-core-g14-448,2,"-highway, +city street, -highway ramp","n_pedestrian>=3 0.78, n_motorcycle>=1 0.76, n_bicycle>=1 0.76",0.2819,0.1382
+pe-core-l14-336,0,"+motorway, +freeway, -city street","scene=highway 0.77, n_pedestrian>=3 0.25, scene=urban 0.27",0.2721,0.1135
+pe-core-l14-336,1,"+night, +dark night, +artificial light","lighting=night 0.91, lighting=day 0.11, n_pedestrian>=3 0.22",0.4142,0.1218
+pe-core-l14-336,2,"+night, +dark night, +artificial light","lighting=night 0.83, lighting=day 0.22, weather=cloudy 0.28",0.3254,0.114
+qwen3-vl-embedding-2b,0,"-night, -dark night, -artificial light","lighting=night 0.01, lighting=day 0.96, weather=cloudy 0.80",0.4924,0.1527
+qwen3-vl-embedding-2b,1,"+highway, +motorway, +freeway","scene=highway 0.91, n_pedestrian>=3 0.16, n_pedestrian>=1 0.20",0.4073,0.148
+qwen3-vl-embedding-2b,2,"+residential street, +suburban neighbourhood, +houses","scene=residential 0.85, n_pedestrian>=3 0.31, n_bus>=1 0.38",0.3546,0.2301
+qwen3-vl-embedding-8b,0,"+night, +dark night, +headlights","lighting=night 0.99, lighting=day 0.03, weather=cloudy 0.22",0.4945,0.1517
+qwen3-vl-embedding-8b,1,"-highway, -freeway, -motorway","scene=highway 0.10, n_pedestrian>=3 0.83, scene=urban 0.81",0.4043,0.1461
+qwen3-vl-embedding-8b,2,"+residential street, +suburban neighbourhood, +houses","scene=residential 0.88, n_pedestrian>=3 0.33, scene=highway 0.35",0.3816,0.2358
+siglip2-base,0,"-night, -dark night, -headlights","lighting=night 0.02, lighting=day 0.95, weather=overcast 0.77",0.4832,0.1376
+siglip2-base,1,"-motorway, -highway, +city street","scene=highway 0.15, scene=urban 0.78, n_pedestrian>=3 0.77",0.3467,0.1248
+siglip2-base,2,"-snow, -snowfall, -snow on the ground","weather=snowy 0.26, n_motorcycle>=1 0.72, n_bicycle>=1 0.64",0.2431,0.1668
+siglip2-giant-opt-patch16-384,0,"+dark night, +night, +artificial light","lighting=night 0.98, lighting=day 0.06, weather=overcast 0.23",0.4842,0.1434
+siglip2-giant-opt-patch16-384,1,"-highway ramp, -rural road, +dark night","scene=highway 0.20, scene=urban 0.76, n_pedestrian>=3 0.72",0.3044,0.1126
+siglip2-giant-opt-patch16-384,2,"+zebra crossing, -highway ramp, +pedestrian crossing","n_motorcycle>=1 0.76, scene=highway 0.25, n_pedestrian>=3 0.73",0.2637,0.1284
+siglip2-large,0,"-dark night, -night, -headlights","lighting=night 0.06, lighting=day 0.92, n_pedestrian>=3 0.78",0.444,0.1265
+siglip2-large,1,"-dark night, -night, -street lights","lighting=night 0.21, lighting=day 0.76, scene=highway 0.73",0.2898,0.1027
+siglip2-large,2,"-highway ramp, +zebra crossing, +city street","scene=highway 0.21, n_motorcycle>=1 0.75, n_pedestrian>=3 0.75",0.2854,0.1158
+siglip2-so400m-patch16-512,0,"-dark night, -night, -headlights","lighting=night 0.05, lighting=day 0.92, n_pedestrian>=3 0.78",0.4452,0.1269
+siglip2-so400m-patch16-512,1,"-dark night, -night, -neon lights","lighting=night 0.21, lighting=day 0.76, weather=snowy 0.26",0.292,0.1041
+siglip2-so400m-patch16-512,2,"+zebra crossing, -highway ramp, +city street","scene=highway 0.22, n_pedestrian>=3 0.76, n_motorcycle>=1 0.75",0.2786,0.1123
+xclip-large-patch14,0,"+motorway, -residential street, -sidewalk","scene=highway 0.81, weather=snowy 0.32, n_pedestrian>=3 0.32",0.3109,0.1649
+xclip-large-patch14,1,"-night, -dark night, -artificial light","lighting=night 0.05, lighting=day 0.92, weather=overcast 0.76",0.4485,0.1466
+xclip-large-patch14,2,"-night, -dark night, -artificial light","scene=parking 0.82, lighting=night 0.22, scene=residential 0.76",0.3237,0.1417
